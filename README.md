@@ -8,7 +8,7 @@
 
 - nextjs
 - css
-- tilwind
-
+- tailwind
+- Chromium
 ### backend
 - java
