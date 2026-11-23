@@ -9,3 +9,6 @@
 - nextjs
 - css
 - tilwind
+
+### backend
+- java
