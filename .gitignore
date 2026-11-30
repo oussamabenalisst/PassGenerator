@@ -12,7 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -22,4 +21,32 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+target/
+.m2/
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+src/main/resources/application.properties
+.env
+.env.*
+!.env.example
+*.local
+
+*.log
 *.class
+*.jar
+*.war
+*.ear
+.DS_Store
+Thumbs.db
