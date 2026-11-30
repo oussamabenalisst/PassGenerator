@@ -1,4 +1,5 @@
 # Exigences de création du projet (Java + JDBC + Oracle + Nest.js)
+- premier version (demo) / sujet /  authentification 
 
 Ce document présente les prérequis essentiels, les packages standards intégrés, les bibliothèques externes ainsi que l'architecture recommandée pour développer une application combinant **Java (JDBC)** pour l'accès direct à la base de données **Oracle**, et **Nest.js** en tant que couche de services/API (BFF) communiquant avec l'interface utilisateur via **Chromium**.
 
