@@ -1,101 +1,167 @@
-# Exigences de création du projet (Java + JDBC + Oracle + Nest.js)
-- premier version (demo) / sujet /  authentification 
+# PassGenerator - Application de bureau (Desktop App)
 
-Ce document présente les prérequis essentiels, les packages standards intégrés, les bibliothèques externes ainsi que l'architecture recommandée pour développer une application combinant **Java (JDBC)** pour l'accès direct à la base de données **Oracle**, et **Nest.js** en tant que couche de services/API (BFF) communiquant avec l'interface utilisateur via **Chromium**.
+Ce projet est une application de bureau (Desktop Application) composée de trois couches :
 
-## 1\. Prérequis système (System Prerequisites)
+1. **Interface utilisateur (Frontend)** : application web basée sur React, TypeScript et Vite, affichée dans une fenêtre de bureau.
+2. **Couche backend (Backend)** : application Java basée sur Maven et Javalin comme serveur HTTP léger, se connectant à la base de données Oracle via JDBC.
+3. **Base de données (Database)** : Oracle Database (stockage des utilisateurs et de leurs données).
 
-* **Système d'exploitation :** Windows 10/11, Linux ou macOS.
-* **Mémoire vive (RAM) :** **8 Go** minimum recommandés (de préférence **16 Go** pour exécuter simultanément Oracle, Java, Node/Nest.js et Chromium confortablement durant le développement).
-* **Java Development Kit (JDK) :** Version **JDK 21 (LTS)** ou **JDK 17 (LTS)**.
-* **Node.js \& npm :** Version **Node.js 20 LTS** ou plus récente (pour exécuter le framework **Nest.js**).
-* **Outil de gestion de projet Java :** **Maven** ou **Gradle**.
-* **Système de contrôle de version :** **Git**.
+## Structure du projet (Project Structure)
 
-## 2\. Couche base de données (Database Layer — Oracle)
-
-* **Serveur de base de données :**
-
-  * **Oracle Database Free (23ai)** ou **Oracle Database Express Edition (XE)** pour le développement local.
-* **Outils d'administration et de requêtage :**
-
-  * **Oracle SQL Developer** ou **DBeaver** (pour créer les tables telles que `EMPLOYEES`, gérer les utilisateurs et tester les requêtes SQL).
-* **Informations de connexion requises :**
-
-  * Hôte et port : `localhost:1521`
-  * Nom du service ou identifiant : `Service Name` (ex. `FREEPDB1`) ou `SID` (ex. `XE`).
-  * Identifiants de connexion : `Username` et `Password`.
-
-## 3\. Couche d'accès aux données (Data Access Layer — Java + JDBC)
-
-### A. Packages standards intégrés à Java (JDK Built-in Packages — aucune installation externe requise)
-
-* **`java.sql` :** Package fondamental de JDBC ; fournit les interfaces et classes principales pour la connexion et l'exécution des requêtes (`Connection`, `DriverManager`, `PreparedStatement`, `CallableStatement`, `ResultSet`, `SQLException`).
-* **`javax.sql` :** Extension standard de JDBC pour la gestion des sources de données et des pools de connexions (`DataSource`, `RowSet`, `ConnectionPoolDataSource`).
-* **`java.math` :** Fournit la classe `BigDecimal` pour manipuler avec précision les montants financiers et les salaires dans les colonnes `NUMBER` d'Oracle sans erreurs d'arrondi.
-* **`java.time` :** Fournit `LocalDate`, `LocalDateTime` et `OffsetDateTime` pour une gestion moderne des dates et heures (`DATE`, `TIMESTAMP`) sous Oracle.
-* **`com.sun.net.httpserver` :** Serveur HTTP léger intégré au JDK permettant de créer des points de terminaison (endpoints) locaux sans framework lourd.
-
-### B. Bibliothèques externes requises en Java (`pom.xml` / `build.gradle`)
-
-* **`ojdbc11` (`com.oracle.database.jdbc:ojdbc11`) :** Pilote (Driver) officiel d'Oracle permettant de relier les interfaces `java.sql` à la base de données Oracle.
-* **`jackson-databind` (`com.fasterxml.jackson.core:jackson-databind`) :** Permet de convertir des objets Java (tels que `Employee`) en `JSON` et inversement.
-* **`jackson-datatype-jsr310` (`com.fasterxml.jackson.datatype:jackson-datatype-jsr310`) :** Assure la prise en charge fluide de la sérialisation des types `java.time` (`LocalDate`, `LocalDateTime`) en `JSON`.
-* **`HikariCP` (`com.zaxxer:HikariCP`)** *(optionnel — recommandé pour les projets plus importants)* : Gestion performante du pool de connexions (`Connection Pooling`) au-dessus de `javax.sql.DataSource`.
-* **`SLF4J` (`org.slf4j:slf4j-api`)** *(optionnel)* : Pour la journalisation propre des erreurs et opérations (`Logging`) à la place de `System.out` et `printStackTrace`.
-
-### C. Architecture logicielle recommandée (POO / OOP)
-
-* `Model / Entity` : Classes représentant les tables (ex. `Employee`).
-* `Repository Interface` : Interfaces définissant les opérations (`findAll`, `findById`, `save`, `update`, `delete`).
-* `OracleRepository Implementation` : Classes exécutant les requêtes `java.sql` à l'aide de `PreparedStatement` et `try-with-resources`.
-
-## 4\. Couche services et API (API / Gateway Layer — Nest.js)
-
-**Nest.js** agit comme un intermédiaire structuré entre l'interface utilisateur et le service Java, en assurant le routage et la validation des données.
-
-* **Packages principaux de Nest.js :**
-
-  * `@nestjs/core`, `@nestjs/common` et `@nestjs/platform-express` (installés automatiquement via **Nest CLI**).
-  * `reflect-metadata` et `rxjs`.
-* **Bibliothèques de communication et de validation :**
-
-  * **`@nestjs/axios` et `axios`** *(ou l'API `fetch` intégrée à Node.js 20+)* : Pour envoyer des requêtes HTTP depuis Nest.js vers le service Java local.
-  * **`class-validator` et `class-transformer` :** Pour valider les données entrantes depuis l'interface (`DTO Validation`) avant de les transmettre à Java.
-  * **`@nestjs/config` :** Pour gérer les variables d'environnement (`.env`) telles que les numéros de ports (`Ports`).
-
-## 5\. Couche interface utilisateur et fenêtre Desktop (Frontend \& Chromium)
-
-* **Technologies Frontend :**
-
-  * **HTML5 / CSS3 / JavaScript (ou TypeScript)** pour concevoir les écrans, tableaux et formulaires (ou utilisation de **React / Vite**).
-* **Moteur de rendu Desktop (Chromium Host) :**
-
-  * **JCEF (Java Chromium Embedded Framework)** ou **JxBrowser** pour intégrer l'interface web directement dans une fenêtre d'application de bureau.
-* **Outils de débogage et de développement :**
-
-  * **Chromium DevTools** pour inspecter les requêtes réseau (`Network`) et vérifier l'intégrité des échanges `JSON`.
-
-## 6\. Flux des données entre les couches (Architecture Flow)
-
-```text
-\[Interface utilisateur dans Chromium]
-          │  (HTTP / JSON - fetch)
-          ▼
-\[Serveur Nest.js (Controllers \& Services)]
-          │  (Local HTTP / JSON)
-          ▼
-\[Application Java (Modèles POO + java.sql / javax.sql)]
-          │  (Pilote JDBC - ojdbc11)
-          ▼
-\[Base de données Oracle]
+```
+PassGenerator/
+├── backend/                 # Couche backend (Java + Maven)
+│   └── demo/
+│       ├── pom.xml          # Configuration Maven et bibliothèques externes
+│       ├── target/          # Fichiers de build générés (exclus de Git)
+│       └── src/
+│           ├── main/
+│           │   └── java/y/
+│           │       └── App.java   # Point d'entrée du backend
+│           └── test/
+│               └── java/y/
+│                   └── AppTest.java # Tests unitaires (JUnit)
+├── frontend/                # Interface utilisateur (React + TypeScript + Vite)
+│   ├── index.html           # Point d'entrée HTML
+│   ├── package.json         # Dépendances des paquets (npm)
+│   ├── vite.config.ts       # Configuration de l'outil de build Vite
+│   ├── tsconfig*.json       # Configuration TypeScript
+│   ├── eslint.config.js     # Configuration de l'analyse de code (ESLint)
+│   ├── public/              # Fichiers statiques publics
+│   └── src/
+│       ├── main.tsx         # Point d'entrée React
+│       ├── App.tsx          # Composant principal de l'application
+│       ├── index.css        # Styles CSS généraux
+│       ├── App.css          # Styles du composant App
+│       └── assets/          # Fichiers statiques (images, icônes)
+├── .gitignore               # Fichiers et dossiers exclus du suivi Git
+└── README.md                # Ce fichier
 ```
 
-## 7\. Liste de vérification rapide avant de démarrer (Checklist)
+---
 
-* \[ ] Installer **JDK 21** et vérifier le fonctionnement via la commande `java -version`.
-* \[ ] Installer **Node.js** et **Nest CLI**, puis vérifier via `nest --version`.
-* \[ ] Démarrer **Oracle Database** et s'assurer que le *Listener* est actif sur le port `1521`.
-* \[ ] Créer une table de test dans Oracle (ex. `EMPLOYEES`) et tester la connexion avec `java.sql` et `ojdbc11`.
-* \[ ] Connecter un premier point de terminaison (`GET /employees`) depuis Oracle $\\rightarrow$ Java $\\rightarrow$ Nest.js $\\rightarrow$ Interface.
+## Couche backend (Backend - Java)
 
+La couche backend est implémentée en **Java** avec **Maven** comme outil de gestion de projet et de build. Elle agit comme un serveur HTTP local fournissant des API à l'interface utilisateur, et communique avec la base de données Oracle via **JDBC**.
+
+### Bibliothèques Maven (backend/demo/pom.xml)
+
+| Bibliothèque | Raison du chargement |
+|-------------|---------------------|
+| **Javalin** (`io.javalin:javalin:6.3.0`) | Framework léger pour créer un serveur HTTP et des points de terminaison (endpoints) RESTful sans serveur d'applications lourd. Reçoit les requêtes du frontend et renvoie des réponses au format JSON. |
+| **Jackson Databind** (`com.fasterxml.jackson.core:jackson-databind:2.17.2`) | Conversion des objets Java vers le format JSON et inverse (sérialisation/désérialisation) lors de l'échange de données entre le backend, le frontend et la base de données. |
+| **SLF4J Simple** (`org.slf4j:slf4j-simple:2.0.16`) | Bibliothèque de journalisation (logging) pour enregistrer les erreurs et opérations de manière organisée, au lieu d'utiliser `System.out.print`. |
+| **Oracle JDBC Driver** (`com.oracle.database.jdbc:ojdbc11:23.5.0.24.07`) | Pilote officiel de base de données Oracle qui relie l'interface `java.sql` à la base de données Oracle et permet d'exécuter des requêtes SQL via JDBC. |
+| **jBCrypt** (`org.mindrot:jbcrypt:0.4`) | Bibliothèque pour chiffrer les mots de passe avec l'algorithme BCrypt avant de les enregistrer dans la base de données, assurant la sécurité des données des utilisateurs. |
+| **Dotenv Java** (`io.github.cdimascio:dotenv-java:3.0.0`) | Chargement des variables d'environnement depuis un fichier `.env` (comme les informations de connexion à la base de données et les ports) pour éviter d'exposer les informations sensibles dans le code source. |
+
+### Pourquoi ces bibliothèques ?
+
+- **Javalin** : choix léger et rapide, adapté aux applications de bureau nécessitant un serveur HTTP local simple, sans la surcharge de frameworks volumineux comme Spring Boot.
+- **Jackson** : indispensable pour l'échange de données au format JSON entre Java et l'interface React.
+- **ojdbc11** : essentiel pour se connecter à la base de données Oracle et exécuter des opérations CRUD (création, lecture, mise à jour, suppression).
+- **jBCrypt** : protège les mots de passe par hachage à sens unique, de sorte que les mots de passe en texte clair ne soient jamais stockés dans la base de données.
+- **SLF4J** : fournit un journal clair des erreurs, facilitant le débogage et la surveillance.
+- **Dotenv Java** : sépare la configuration du code et facilite le déploiement de l'application dans différents environnements sans modifier le code.
+
+---
+
+## Interface utilisateur (Frontend - React + TypeScript + Vite)
+
+L'interface utilisateur est implémentée avec **React 19** et **TypeScript**, utilisant l'outil de build **Vite**. Elle est affichée dans une fenêtre de bureau via un moteur Chromium (comme JCEF ou JxBrowser, ou tout autre hôte de bureau).
+
+### Bibliothèques chargées (frontend/package.json)
+
+#### Dépendances runtime (dependencies)
+
+| Bibliothèque | Raison du chargement |
+|-------------|---------------------|
+| **React** (`react: ^19.3.1`) | Bibliothèque pour construire des interfaces utilisateur avec des composants et un état (state) de manière déclarative. |
+| **React DOM** (`react-dom: ^19.3.1`) | Lie React au DOM du navigateur pour afficher les composants dans la page web. |
+
+#### Dépendances de développement (devDependencies)
+
+| Bibliothèque | Raison du chargement |
+|-------------|---------------------|
+| **Vite** (`vite: ^8.4.0`) | Outil de build et serveur de développement rapide offrant le Hot Module Replacement (HMR) et un build optimisé pour la production. |
+| **@vitejs/plugin-react** (`^6.3.0`) | Extension intégrant React à Vite, permettant le support JSX et le Fast Refresh. |
+| **TypeScript** (`typescript: ~6.0.3`) | Ajoute le typage statique (static typing) à JavaScript pour détecter les erreurs tôt et améliorer la maintenabilité du code. |
+| **@types/react** et **@types/react-dom** | Définitions de types TypeScript pour les bibliothèques React et React DOM. |
+| **@types/node** | Définitions de types TypeScript pour l'environnement Node.js utilisé dans les scripts de build. |
+| **ESLint** (`eslint: ^10.15.0`) + extensions | Outil d'analyse statique du code pour détecter les erreurs et imposer des styles d'écriture uniformes. |
+| **typescript-eslint** | Intègre ESLint à TypeScript pour analyser le code écrit en TypeScript. |
+| **@vitejs/devtools** | Outils de développement intégrés à Vite pour déboguer et surveiller l'application. |
+
+### Pourquoi ces bibliothèques ?
+
+- **React** : permet de construire une interface interactive avec des composants réutilisables, accélérant le développement de l'interface de bureau.
+- **TypeScript** : réduit les erreurs à l'exécution grâce au vérification des types pendant le développement, surtout dans les applications de bureau manipulant des données complexes.
+- **Vite** : offre une expérience de développement rapide avec rechargement à chaud (HMR) et un build optimisé pour la production.
+- **ESLint + TypeScript-ESLint** : garantit la qualité du code et l'uniformité des styles d'écriture entre tous les développeurs.
+
+---
+
+## Comment exécuter (How to Run)
+
+### Prérequis (Prerequisites)
+
+- **JDK 17 ou supérieur** (pour le backend)
+- **Maven** (pour construire le backend)
+- **Node.js 20 LTS ou supérieur** et **npm** (pour le frontend)
+- **Oracle Database** en cours d'exécution sur le port `1521`
+
+### Exécuter le backend (Backend)
+
+```bash
+cd backend/demo
+mvn clean package
+java -jar target/demo-1.0-SNAPSHOT.jar
+```
+
+Ou directement avec Maven :
+```bash
+mvn exec:java
+```
+
+### Exécuter le frontend (Frontend)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Le serveur de développement démarrera sur le port par défaut de Vite (généralement `5173`).
+
+---
+
+## Technologies de bureau (Desktop App Technologies)
+
+Ce projet est conçu comme une application de bureau, où l'interface frontend (React/Vite) est chargée dans une fenêtre de bureau via un moteur Chromium tel que :
+
+- **JCEF** (Java Chromium Embedded Framework)
+- **JxBrowser**
+
+L'interface communique avec le backend via HTTP local (localhost) au format JSON, et le backend communique avec la base de données Oracle via JDBC.
+
+---
+
+## Résumé du flux de données
+
+```
+[Interface React dans une fenêtre de bureau]
+         │ HTTP / JSON (fetch)
+         ▼
+[Serveur Javalin Java (backend)]
+         │ JDBC / ojdbc11
+         ▼
+[Base de données Oracle]
+```
+
+---
+
+## Notes
+
+- Les dossiers `node_modules/` et `target/` sont exclus du suivi via `.gitignore`.
+- Les informations de connexion à la base de données sont stockées dans un fichier `.env` et ne sont pas envoyées au dépôt de code.
+- Pour un développement confortable, il est recommandé d'avoir au moins 16 Go de mémoire vive lors de l'exécution simultanée d'Oracle, de Java et de Node.js.
