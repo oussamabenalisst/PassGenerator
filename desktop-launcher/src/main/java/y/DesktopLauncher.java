@@ -7,7 +7,7 @@ import javafx.stage.Stage;
 
 public class DesktopLauncher extends Application {
 
-    private static final String BACKEND_URL = "http://localhost:7000/";
+    private static final String BACKEND_URL = "http://localhost:7000/?v=" + System.currentTimeMillis();
 
     @Override
     public void start(Stage primaryStage) {
@@ -15,7 +15,7 @@ public class DesktopLauncher extends Application {
         webView.getEngine().load(BACKEND_URL);
 
         Scene scene = new Scene(webView, 1024, 768);
-        primaryStage.setTitle("PassGenerator - Application de bureau");
+        primaryStage.setTitle("PassGenerator");
         primaryStage.setScene(scene);
         primaryStage.show();
     }

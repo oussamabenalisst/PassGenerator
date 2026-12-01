@@ -9,17 +9,27 @@ import java.util.Map;
 public class App {
 
     private static final int PORT = 7000;
-    private static final String FRONTEND_DIST = "../frontend/dist";
+    private static final String FRONTEND_DIST = "../../frontend/dist";
 
     public static void main(String[] args) {
+        File distDir = new File(FRONTEND_DIST);
+        System.out.println("FRONTEND_DIST path: " + distDir.getAbsolutePath());
+        System.out.println("FRONTEND_DIST exists: " + distDir.exists());
+
         Javalin app = Javalin.create().start(PORT);
 
         app.get("/", ctx -> {
             File index = new File(FRONTEND_DIST, "index.html");
             if (index.exists()) {
+                ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+                ctx.header("Pragma", "no-cache");
+                ctx.header("Expires", "0");
                 ctx.result(new String(Files.readAllBytes(index.toPath())));
                 ctx.contentType("text/html; charset=utf-8");
             } else {
+                ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+                ctx.header("Pragma", "no-cache");
+                ctx.header("Expires", "0");
                 ctx.html("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p></body></html>");
             }
         });
@@ -44,10 +54,16 @@ public class App {
                 } else {
                     ctx.contentType("text/plain");
                 }
+                ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+                ctx.header("Pragma", "no-cache");
+                ctx.header("Expires", "0");
                 ctx.result(new String(Files.readAllBytes(file.toPath())));
             } else {
                 File index = new File(FRONTEND_DIST, "index.html");
                 if (index.exists()) {
+                    ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+                    ctx.header("Pragma", "no-cache");
+                    ctx.header("Expires", "0");
                     ctx.result(new String(Files.readAllBytes(index.toPath())));
                     ctx.contentType("text/html; charset=utf-8");
                 } else {
