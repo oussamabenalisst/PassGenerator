@@ -50,3 +50,4 @@ src/main/resources/application.properties
 *.ear
 .DS_Store
 Thumbs.db
+.vscode
