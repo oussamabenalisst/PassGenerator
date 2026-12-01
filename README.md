@@ -1,26 +1,33 @@
 # PassGenerator - Application de bureau (Desktop App)
 
-Ce projet est une application de bureau (Desktop Application) composée de trois couches :
+Ce projet est une application de bureau (Desktop Application) composée de **trois modules indépendants** :
 
 1. **Interface utilisateur (Frontend)** : application web basée sur React, TypeScript et Vite, construite statiquement et servie par le backend.
-2. **Couche backend (Backend)** : application Java basée sur Maven, Javalin (serveur HTTP léger) et JavaFX (fenêtre de bureau avec WebView), se connectant à la base de données Oracle via JDBC.
-3. **Base de données (Database)** : Oracle Database (stockage des utilisateurs et de leurs données).
+2. **Couche backend (Backend - Java)** : application Java basée sur Maven et Javalin comme serveur HTTP léger, servant les fichiers statiques du frontend et exposant des API REST/JSON, se connectant à la base de données Oracle via JDBC.
+3. **Lanceur de bureau (Desktop Launcher - JavaFX)** : fenêtre de bureau independiente avec WebView qui charge l'interface depuis `http://localhost:7000/`.
+4. **Base de données (Database)** : Oracle Database (stockage des utilisateurs et de leurs données).
 
 ## Structure du projet (Project Structure)
 
 ```
 PassGenerator/
-├── backend/                 # Couche backend (Java + Maven)
+├── backend/                 # Couche backend (Java + Maven + Javalin uniquement)
 │   └── demo/
-│       ├── pom.xml          # Configuration Maven, dépendances et plugin Shade (JAR gras)
+│       ├── pom.xml          # Configuration Maven et dépendances (sans JavaFX)
 │       ├── target/          # Fichiers de build générés (exclus de Git)
 │       └── src/
 │           ├── main/
 │           │   └── java/y/
-│           │       └── App.java   # Point d'entrée : JavaFX + Javalin + serveur de fichiers statiques
+│           │       └── App.java   # Point d'entrée : serveur Javalin + serveur fichiers statiques
 │           └── test/
 │               └── java/y/
 │                   └── AppTest.java # Tests unitaires (JUnit)
+├── desktop-launcher/        # Lanceur de bureau (JavaFX uniquement)
+│   ├── pom.xml              # Configuration Maven avec dépendances JavaFX seulement
+│   └── src/
+│       └── main/
+│           └── java/y/
+│               └── DesktopLauncher.java # Fenêtre JavaFX WebView
 ├── frontend/                # Interface utilisateur (React + TypeScript + Vite)
 │   ├── index.html           # Point d'entrée HTML
 │   ├── package.json         # Dépendances des paquets (npm)
@@ -36,6 +43,7 @@ PassGenerator/
 │       ├── App.css          # Styles du composant App
 │       └── assets/          # Fichiers statiques (images, icônes)
 ├── .gitignore               # Fichiers et dossiers exclus du suivi Git
+├── fix.md                   # Historique des modifications apportées
 └── README.md                # Ce fichier
 ```
 
@@ -45,45 +53,60 @@ PassGenerator/
 
 | Outil | Version requise | Usage |
 |-------|----------------|-------|
-| **JDK** | 17 (LTS) | Compilation et exécution du backend Java |
-| **Maven** | 3.8+ | Construction du backend et création du JAR |
+| **JDK** | 17 (LTS) | Compilation et exécution du backend et du desktop launcher |
+| **Maven** | 3.8+ | Construction du backend et du desktop launcher |
 | **Node.js** | 20 LTS ou supérieur | Construction du frontend React |
 | **npm** | Livré avec Node.js | Gestion des dépendances frontend |
-| **JavaFX SDK** | 17.0.21 | Fenêtre de bureau (WebView) pour l'application desktop |
+| **JavaFX SDK** | 17.0.21 | Fenêtre de bureau (WebView) pour le desktop launcher uniquement |
 | **Oracle Database** | Free 23ai ou XE | Base de données, port `1521` |
 
 ---
 
 ## Couche backend (Backend - Java)
 
-La couche backend est implémentée en **Java 17** avec **Maven**. Elle agit comme :
+La couche backend est implémentée en **Java 17** avec **Maven** et **Javalin**. Elle agit comme :
 
-- Un serveur HTTP local via **Javalin** (port `7000`) exposant des API REST/JSON.
-- Un serveur de fichiers statiques pour l'interface React construite.
-- Une fenêtre de bureau via **JavaFX WebView** qui charge l'interface sur `http://localhost:7000/`.
+- Un serveur HTTP local sur le port `7000` exposant des API REST/JSON.
+- Un serveur de fichiers statiques pour l'interface React construite (depuis `frontend/dist/`).
 - Un client JDBC vers la base de données **Oracle** via le pilote `ojdbc11`.
+
+> **Note :** Cette couche ne contient **pas** de code JavaFX. Elle est indépendante et peut être exécutée seule pour tester l'API.
+
+### Plugin de build
+
+- **maven-shade-plugin** (`3.5.1`) : crée un JAR gras (uber JAR) contenant le code du backend et toutes ses dépendances (Javalin, Jackson, ojdbc11, etc.) dans un seul fichier. Sans ce plugin, l'exécution de `java -cp ...jar y.App` échoue avec `ClassNotFoundException` pour `io.javalin.Javalin`.
 
 ### Bibliothèques Maven (backend/demo/pom.xml)
 
 | Bibliothèque | Raison du chargement |
 |-------------|---------------------|
-| **Javalin** (`io.javalin:javalin:6.3.0`) | Framework léger pour créer un serveur HTTP et des points de terminaison (endpoints) RESTful. Reçoit les requêtes du frontend et renvoie des réponses JSON. |
-| **Jackson Databind** (`com.fasterxml.jackson.core:jackson-databind:2.17.2`) | Conversion des objets Java vers JSON et inverse (sérialisation/désérialisation). |
+| **Javalin** (`io.javalin:javalin:6.3.0`) | Framework léger pour créer un serveur HTTP et des points de terminaison (endpoints) RESTful. |
+| **Jackson Databind** (`com.fasterxml.jackson.core:jackson-databind:2.17.2`) | Conversion des objets Java vers JSON et inverse. |
 | **SLF4J Simple** (`org.slf4j:slf4j-simple:2.0.16`) | Journalisation (logging) organisée des erreurs et opérations. |
 | **Oracle JDBC Driver** (`com.oracle.database.jdbc:ojdbc11:23.5.0.24.07`) | Pilote officiel Oracle reliant `java.sql` à la base de données via JDBC. |
-| **jBCrypt** (`org.mindrot:jbcrypt:0.4`) | Chiffrement des mots de passe avec BCrypt avant enregistrement en base. |
-| **Dotenv Java** (`io.github.cdimascio:dotenv-java:3.0.0`) | Chargement des variables d'environnement depuis `.env` (informations de connexion, ports). |
-| **JavaFX Web** (`org.openjfx:javafx-web:17.0.21`) | Moteur WebView pour afficher l'interface web dans une fenêtre de bureau desktop. |
+| **jBCrypt** (`org.mindrot:jbcrypt:0.4`) | Chiffrement des mots de passe avec BCrypt. |
+| **Dotenv Java** (`io.github.cdimascio:dotenv-java:3.0.0`) | Chargement des variables d'environnement depuis `.env`. |
 
-### Plugin de build
+---
 
-- **maven-shade-plugin** (`3.5.1`) : crée un JAR gras (uber JAR) contenant le code du projet et toutes ses dépendances, facilitant l'exécution avec `java -cp`.
+## Lanceur de bureau (Desktop Launcher - JavaFX)
+
+Ce module contient **uniquement** du code JavaFX. Il ouvre une fenêtre de bureau avec un composant `WebView` qui charge l'application React servie par le backend sur `http://localhost:7000/`.
+
+> **Note :** Ce module ne dépend pas du backend ni du frontend. Il peut être exécuté une fois que le backend est démarré.
+
+### Bibliothèques Maven (desktop-launcher/pom.xml)
+
+| Bibliothèque | Raison du chargement |
+|-------------|---------------------|
+| **JavaFX Controls** (`org.openjfx:javafx-controls:17.0.21`) | Interface graphique de bureau (fenêtre Stage, Scene). |
+| **JavaFX Web** (`org.openjfx:javafx-web:17.0.21`) | Moteur WebView pour afficher le contenu web dans la fenêtre de bureau. |
 
 ---
 
 ## Interface utilisateur (Frontend - React + TypeScript + Vite)
 
-L'interface utilisateur est implémentée avec **React 19** et **TypeScript**, utilisant l'outil de build **Vite**. Elle est construite statiquement (`npm run build`) et servie par le backend Java via JavaFX WebView.
+L'interface utilisateur est implémentée avec **React 19** et **TypeScript**, utilisant l'outil de build **Vite**. Elle est construite statiquement (`npm run build`) et les fichiers sont servis par le backend Java.
 
 ### Bibliothèques chargées (frontend/package.json)
 
@@ -121,24 +144,29 @@ npm run build
 
 Cela génère les fichiers statiques dans `frontend/dist/`, lesquels seront servis par le backend Java.
 
-### Étape 2 : Installer JavaFX SDK
+### Étape 2 : Construire et exécuter le backend (Java)
+
+```powershell
+cd C:\xampp\htdocs\prg\PassGenerator\backend\demo
+mvn clean package
+java -cp target/user-records-backend-1.0-SNAPSHOT.jar y.App
+```
+
+Le backend démarre sur `http://localhost:7000/`.
+
+### Étape 3 : Installer JavaFX SDK et exécuter le Desktop Launcher
 
 Puisque OpenJDK 17 n'inclut pas JavaFX, téléchargez **JavaFX SDK 17.0.21** depuis :
 https://gluonhq.com/products/javafx/
 
 Extrayez-le dans un dossier, par exemple : `C:\javafx-sdk-17.0.21`
 
-### Étape 3 : Construire et exécuter le backend (Java)
+Puis exécutez le lanceur de bureau :
 
 ```powershell
-cd C:\xampp\htdocs\prg\PassGenerator\backend\demo
+cd C:\xampp\htdocs\prg\PassGenerator\desktop-launcher
 mvn clean package
-```
-
-Puis exécutez l'application de bureau :
-
-```powershell
-java --module-path "C:\javafx-sdk-17.0.21\lib" --add-modules javafx.controls,javafx.web -cp target/user-records-backend-1.0-SNAPSHOT.jar y.App
+java --module-path "C:\javafx-sdk-17.0.21\lib" --add-modules javafx.controls,javafx.web -cp target/desktop-launcher-1.0-SNAPSHOT.jar y.DesktopLauncher
 ```
 
 > Remplacez `"C:\javafx-sdk-17.0.21\lib"` par le chemin réel vers le dossier `lib` de votre JavaFX SDK.
@@ -170,9 +198,21 @@ Une fenêtre de bureau JavaFX s'ouvre, affichant l'application React servie par 
 
 ---
 
+## Avantages de l'architecture séparée
+
+| Avantage | Description |
+|----------|-------------|
+| **Indépendance** | Chaque module peut être développé, testé et déployé séparément. |
+| **Maintenance facile** | Une modification sur le frontend n'affecte pas le backend, et vice-versa. |
+| **Test de l'API isolé** | Le backend peut être testé avec Postman/curl sans lancer l'interface de bureau. |
+| **Réutilisation** | Le backend peut servir d'autres interfaces (web mobile, application console, etc.). |
+
+---
+
 ## Notes
 
 - Les dossiers `node_modules/`, `target/` et `dist/` sont exclus du suivi Git via `.gitignore`.
 - Les informations de connexion à la base de données sont stockées dans un fichier `.env` et ne sont pas envoyées au dépôt de code.
 - Pour un développement confortable, il est recommandé d'avoir au moins 16 Go de mémoire vive lors de l'exécution simultanée d'Oracle, de Java et de Node.js.
-- Le fichier JAR généré se nomme `user-records-backend-1.0-SNAPSHOT.jar` (selon l'`artifactId` défini dans `pom.xml`).
+- Le fichier JAR du backend se nomme `user-records-backend-1.0-SNAPSHOT.jar`.
+- Le fichier JAR du desktop launcher se nomme `desktop-launcher-1.0-SNAPSHOT.jar`.

@@ -1,37 +1,64 @@
 package y;
 
+import io.javalin.Javalin;
+
+import java.io.File;
+import java.nio.file.Files;
 import java.util.Map;
 
-import io.javalin.Javalin;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.web.WebView;
-import javafx.stage.Stage;
-
-public class App extends Application {
+public class App {
 
     private static final int PORT = 7000;
+    private static final String FRONTEND_DIST = "../frontend/dist";
 
-    @Override
-    public void start(Stage primaryStage) {
+    public static void main(String[] args) {
         Javalin app = Javalin.create().start(PORT);
 
         app.get("/", ctx -> {
-            ctx.html("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>Interface de bureau vide - en chargement...</p></body></html>");
+            File index = new File(FRONTEND_DIST, "index.html");
+            if (index.exists()) {
+                ctx.result(new String(Files.readAllBytes(index.toPath())));
+                ctx.contentType("text/html; charset=utf-8");
+            } else {
+                ctx.html("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p></body></html>");
+            }
+        });
+        app.get("/*", ctx -> {
+            String path = ctx.path();
+            if (path.equals("/") || path.isEmpty()) {
+                path = "/index.html";
+            }
+            File file = new File(FRONTEND_DIST, path);
+            if (file.exists() && file.isFile()) {
+                String fileName = file.getName();
+                if (fileName.endsWith(".css")) {
+                    ctx.contentType("text/css");
+                } else if (fileName.endsWith(".js")) {
+                    ctx.contentType("application/javascript");
+                } else if (fileName.endsWith(".png")) {
+                    ctx.contentType("image/png");
+                } else if (fileName.endsWith(".svg")) {
+                    ctx.contentType("image/svg+xml");
+                } else if (fileName.endsWith(".ico")) {
+                    ctx.contentType("image/x-icon");
+                } else {
+                    ctx.contentType("text/plain");
+                }
+                ctx.result(new String(Files.readAllBytes(file.toPath())));
+            } else {
+                File index = new File(FRONTEND_DIST, "index.html");
+                if (index.exists()) {
+                    ctx.result(new String(Files.readAllBytes(index.toPath())));
+                    ctx.contentType("text/html; charset=utf-8");
+                } else {
+                    ctx.status(404).result("Not Found");
+                }
+            }
         });
 
+        // API de test
         app.get("/api/hello", ctx -> ctx.json(Map.of("message", "Bonjour depuis le backend Java")));
 
-        WebView webView = new WebView();
-        webView.getEngine().load("http://localhost:" + PORT + "/");
-
-        Scene scene = new Scene(webView, 1024, 768);
-        primaryStage.setTitle("PassGenerator - Application de bureau");
-        primaryStage.setScene(scene);
-        primaryStage.show();
-    }
-
-    public static void main(String[] args) {
-        launch(args);
+        System.out.println("Backend Javalin démarré sur http://localhost:" + PORT);
     }
 }
