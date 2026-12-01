@@ -4,7 +4,7 @@ Ce projet est une application de bureau (Desktop Application) composée de **tro
 
 1. **Interface utilisateur (Frontend)** : application web basée sur React, TypeScript et Vite, construite statiquement et servie par le backend.
 2. **Couche backend (Backend - Java)** : application Java basée sur Maven et Javalin comme serveur HTTP léger, servant les fichiers statiques du frontend et exposant des API REST/JSON, se connectant à la base de données Oracle via JDBC.
-3. **Lanceur de bureau (Desktop Launcher - JavaFX)** : fenêtre de bureau independiente avec WebView qui charge l'interface depuis `http://localhost:7000/`.
+3. **Lanceur de bureau (Desktop Launcher - JavaFX)** : fenêtre de bureau independiente avec WebView qui charge l'interface depuis `http://localhost:7000/` (avec cache busting via timestamp).
 4. **Base de données (Database)** : Oracle Database (stockage des utilisateurs et de leurs données).
 
 ## Structure du projet (Project Structure)
@@ -67,7 +67,8 @@ PassGenerator/
 La couche backend est implémentée en **Java 17** avec **Maven** et **Javalin**. Elle agit comme :
 
 - Un serveur HTTP local sur le port `7000` exposant des API REST/JSON.
-- Un serveur de fichiers statiques pour l'interface React construite (depuis `frontend/dist/`).
+- Un serveur de fichiers statiques pour l'interface React construite (depuis `frontend/dist/`, chemin relatif `../../frontend/dist` depuis `backend/demo/`).
+- Des en-têtes anti-cache (`Cache-Control: no-cache, no-store, must-revalidate`) pour éviter les problèmes de mise à jour de l'interface.
 - Un client JDBC vers la base de données **Oracle** via le pilote `ojdbc11`.
 
 > **Note :** Cette couche ne contient **pas** de code JavaFX. Elle est indépendante et peut être exécutée seule pour tester l'API.
@@ -216,3 +217,4 @@ Une fenêtre de bureau JavaFX s'ouvre, affichant l'application React servie par 
 - Pour un développement confortable, il est recommandé d'avoir au moins 16 Go de mémoire vive lors de l'exécution simultanée d'Oracle, de Java et de Node.js.
 - Le fichier JAR du backend se nomme `user-records-backend-1.0-SNAPSHOT.jar`.
 - Le fichier JAR du desktop launcher se nomme `desktop-launcher-1.0-SNAPSHOT.jar`.
+- **Important :** Après toute modification du code React dans `frontend/src/`, vous devez relancer `npm run build` dans le dossier `frontend/` pour que les changements soient pris en compte par le backend (qui sert les fichiers depuis `frontend/dist/`).
