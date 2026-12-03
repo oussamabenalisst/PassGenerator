@@ -30,9 +30,13 @@ public class App {
                 ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
                 ctx.header("Pragma", "no-cache");
                 ctx.header("Expires", "0");
-                ctx.html("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p></body></html>");
+                ctx.html(
+                        "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p></body></html>");
             }
         });
+        // API de test (doit être avant le catch-all /*)
+        app.get("/api/hello", ctx -> ctx.json(Map.of("message", "Bonjour depuis le backend Java")));
+
         app.get("/*", ctx -> {
             String path = ctx.path();
             if (path.equals("/") || path.isEmpty()) {
@@ -71,9 +75,6 @@ public class App {
                 }
             }
         });
-
-        // API de test
-        app.get("/api/hello", ctx -> ctx.json(Map.of("message", "Bonjour depuis le backend Java")));
 
         System.out.println("Backend Javalin démarré sur http://localhost:" + PORT);
     }
