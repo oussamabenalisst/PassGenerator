@@ -19,6 +19,9 @@ PassGenerator/
 │           ├── main/
 │           │   └── java/y/
 │           │       └── App.java   # Point d'entrée : serveur Javalin + serveur fichiers statiques
+│           │       └── controllers/
+│           │           ├── ApiController.java    # Enregistrement de toutes les routes API
+│           │           └── HelloController.java  # Contrôleur pour /api/hello
 │           └── test/
 │               └── java/y/
 │                   └── AppTest.java # Tests unitaires (JUnit)
@@ -87,6 +90,44 @@ La couche backend est implémentée en **Java 17** avec **Maven** et **Javalin**
 | **Oracle JDBC Driver** (`com.oracle.database.jdbc:ojdbc11:23.5.0.24.07`) | Pilote officiel Oracle reliant `java.sql` à la base de données via JDBC. |
 | **jBCrypt** (`org.mindrot:jbcrypt:0.4`) | Chiffrement des mots de passe avec BCrypt. |
 | **Dotenv Java** (`io.github.cdimascio:dotenv-java:3.0.0`) | Chargement des variables d'environnement depuis `.env`. |
+
+---
+
+## Contrôleurs API (Backend Controllers)
+
+Les routes de l'API backend sont organisées dans des classes contrôleurs séparées, similaire au système de routes (routes) de JavaScript/Express.js. Cela permet de maintenir le code propre et évolutif.
+
+### Structure des contrôleurs
+
+```
+backend/demo/src/main/java/y/
+├── App.java                          # Point d'entrée : serveur Javalin + serveur fichiers statiques
+└── controllers/
+    ├── ApiController.java            # Enregistrement de toutes les routes API
+    └── HelloController.java          # Contrôleur pour /api/hello
+```
+
+### Bibliothèques liées aux contrôleurs
+
+| Bibliothèque | Raison du chargement |
+|-------------|---------------------|
+| **Javalin** (`io.javalin:javalin:6.3.0`) | Fournit l'API pour définir les routes et les gestionnaires de requêtes HTTP (`app.get`, `ctx.json`, etc.). |
+
+### Comment ajouter une nouvelle route API
+
+1. Créer un nouveau contrôleur dans `y/controllers/` (ex: `UserController.java`).
+2. Ajouter la méthode de gestion (ex: `getAll`).
+3. Enregistrer la route dans `ApiController.java` :
+
+```java
+app.get("/api/users", UserController::getAll);
+```
+
+### Avantages
+
+- **Séparation des responsabilités** : chaque contrôleur gère un domaine fonctionnel.
+- **Maintenance facile** : ajouter une nouvelle route sans modifier `App.java`.
+- **Lisibilité** : `App.java` reste concentré sur la configuration du serveur.
 
 ---
 
