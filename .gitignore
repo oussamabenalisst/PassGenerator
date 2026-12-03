@@ -52,3 +52,4 @@ src/main/resources/application.properties
 Thumbs.db
 .vscode
 *.txt
+.github
