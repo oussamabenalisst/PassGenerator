@@ -1,10 +1,10 @@
 package y;
 
 import io.javalin.Javalin;
+import y.controllers.ApiController;
 
 import java.io.File;
 import java.nio.file.Files;
-import java.util.Map;
 
 public class App {
 
@@ -34,8 +34,7 @@ public class App {
                         "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p></body></html>");
             }
         });
-        // API de test (doit être avant le catch-all /*)
-        app.get("/api/hello", ctx -> ctx.json(Map.of("message", "Bonjour depuis le backend Java")));
+        ApiController.registerRoutes(app);
 
         app.get("/*", ctx -> {
             String path = ctx.path();
