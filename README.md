@@ -156,6 +156,76 @@ Copiez la clé générée et collez-la à la place de `votre_cle_secrete_ici` da
 
 ---
 
+## Authentification JWT (JSON Web Token)
+
+Le projet utilise **JJWT** (Java JSON Web Token) version `0.13.0` pour l'authentification stateless via tokens JWT.
+
+### Dépendances Maven ajoutées
+
+| Bibliothèque | Version | Rôle |
+|-------------|---------|------|
+| `io.jsonwebtoken:jjwt-api` | `0.13.0` | API principale pour créer et parser les tokens JWT |
+| `io.jsonwebtoken:jjwt-impl` | `0.13.0` | Implémentation runtime de JJWT |
+| `io.jsonwebtoken:jjwt-jackson` | `0.13.0` | Sérialisation/désérialisation JSON pour les claims JWT |
+
+### Flux d'authentification
+
+```
+[Client] ── POST /api/login ──> [Backend]
+   │                               │
+   │        {"token": "eyJ..."}     │
+   │<──────────────────────────────┘
+   │
+   │ ── GET /api/profile ──> [Backend]
+   │   Authorization: Bearer eyJ...
+   │                               │
+   │        {"username": "admin"}   │
+   │<──────────────────────────────┘
+```
+
+### Routes API disponibles
+
+| Méthode | Route | Description | Authentification requise |
+|---------|-------|-------------|-------------------------|
+| `GET` | `/api/hello` | Test simple de l'API | Non |
+| `POST` | `/api/login` | Connexion et génération d'un token JWT | Non |
+| `GET` | `/api/profile` | Accès à un profil protégé (exemple) | Oui (Bearer Token) |
+
+### Exemple d'utilisation
+
+**1. Se connecter et obtenir un token :**
+```powershell
+curl -X POST http://localhost:7000/api/login `
+  -H "Content-Type: application/json" `
+  -d '{"username":"admin","password":"admin"}'
+```
+
+Réponse :
+```json
+{"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTY5OTk5OTk5OSwiZXhwIjoxNzAwMDAwMDAwfQ.signature"}
+```
+
+**2. Accéder à une route protégée avec le token :**
+```powershell
+$token = "VOTRE_TOKEN_ICI"
+curl -X GET http://localhost:7000/api/profile `
+  -H "Authorization: Bearer $token"
+```
+
+Réponse :
+```json
+{"username":"admin","message":"Accès autorisé"}
+```
+
+### Sécurité
+
+- Le token JWT est signé avec la clé `JWT_SECRET` définie dans le fichier `.env`.
+- Le token expire après `JWT_EXPIRATION` minutes (défaut : 60 minutes).
+- Le token doit être envoyé dans l'en-tête `Authorization` avec le préfixe `Bearer `.
+- Le fichier `.env` contenant `JWT_SECRET` est exclu du suivi Git.
+
+---
+
 ## Contrôleurs API (Backend Controllers)
 
 Les routes de l'API backend sont organisées dans des classes contrôleurs séparées, similaire au système de routes (routes) de JavaScript/Express.js. Cela permet de maintenir le code propre et évolutif.
