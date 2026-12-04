@@ -93,6 +93,69 @@ La couche backend est implémentée en **Java 17** avec **Maven** et **Javalin**
 
 ---
 
+## Configuration des variables d'environnement (.env)
+
+Le fichier `.env` doit être créé à la racine du module backend, au même niveau que `pom.xml` :
+
+```
+backend/demo/.env
+```
+
+### Contenu du fichier `.env`
+
+```env
+# --- Configuration base de données Oracle ---
+DB_HOST=localhost
+DB_PORT=1521
+DB_SERVICE_NAME=FREEPDB1
+# DB_SID=XE  # Décommentez si vous utilisez Oracle XE avec SID
+
+# --- Identifiants de connexion ---
+DB_USERNAME=votre_utilisateur
+DB_PASSWORD=votre_mot_de_passe
+
+# --- Configuration du serveur backend ---
+SERVER_PORT=7000
+
+# --- Configuration JWT (authentification) ---
+JWT_SECRET=votre_cle_secrete_ici
+JWT_EXPIRATION=60
+```
+
+### Table des variables d'environnement
+
+| Variable | Valeur par défaut | Description |
+|----------|------------------|-------------|
+| `DB_HOST` | `localhost` | Adresse du serveur Oracle |
+| `DB_PORT` | `1521` | Port du listener Oracle |
+| `DB_SERVICE_NAME` | `FREEPDB1` | Nom du service Oracle (pour Oracle Free 23ai) |
+| `DB_SID` | `XE` | Identifiant SID (pour Oracle XE, optionnel) |
+| `DB_USERNAME` | `votre_utilisateur` | Nom d'utilisateur de la base de données |
+| `DB_PASSWORD` | `votre_mot_de_passe` | Mot de passe de la base de données |
+| `SERVER_PORT` | `7000` | Port du serveur Javalin |
+| `JWT_SECRET` | `votre_cle_secrete` | Clé secrète pour signer les tokens JWT |
+| `JWT_EXPIRATION` | `60` | Durée de validité du token JWT en minutes |
+
+### Comment générer une clé secrète JWT sur Windows
+
+Utilisez l'une des méthodes suivantes dans PowerShell :
+
+**Méthode 1 (caractères alphanumériques) :**
+```powershell
+-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object { [char]$_ })
+```
+
+**Méthode 2 (si Python est installé) :**
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Copiez la clé générée et collez-la à la place de `votre_cle_secrete_ici` dans le fichier `.env`.
+
+> **Important :** Le fichier `.env` est exclu du suivi Git via `.gitignore`. Ne partagez jamais vos vraies informations de connexion ou votre clé secrète.
+
+---
+
 ## Contrôleurs API (Backend Controllers)
 
 Les routes de l'API backend sont organisées dans des classes contrôleurs séparées, similaire au système de routes (routes) de JavaScript/Express.js. Cela permet de maintenir le code propre et évolutif.
