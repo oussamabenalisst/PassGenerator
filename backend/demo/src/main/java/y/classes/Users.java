@@ -59,15 +59,15 @@ public class Users extends Role {
     }
 
     public boolean save() {
-        String hashed = BCrypt.hashpw("admin", BCrypt.gensalt());
+        String hashed = BCrypt.hashpw(this.password, BCrypt.gensalt());
         String sql = "INSERT INTO users (email, username, password, date_created, idrole) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql, new String[] { "iduser" })) {
-            ps.setString(1, "admin@example.com");
-            ps.setString(2, "admin");
+            ps.setString(1, this.email);
+            ps.setString(2, this.username);
             ps.setString(3, hashed);
             ps.setTimestamp(4, new java.sql.Timestamp(this.date_created.getTime()));
-            ps.setInt(5, 1);
+            ps.setInt(5, this.id_role);
             int rows = ps.executeUpdate();
             return rows > 0;
         } catch (SQLException e) {
