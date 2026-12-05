@@ -19,7 +19,7 @@ public class Users extends Role {
             .compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$");
 
     public Users(String email, String username, String password) {
-        super(1);
+        super(2);
         this.email = email;
         this.username = username;
         this.password = password;
