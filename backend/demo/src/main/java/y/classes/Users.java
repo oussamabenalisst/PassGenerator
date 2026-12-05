@@ -4,12 +4,19 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Date;
+import java.util.regex.Pattern;
 import org.mindrot.jbcrypt.BCrypt;
 import y.utils.DatabaseConnection;
 
 public class Users extends Role {
+    int id_user = 1;
     String email, username, password;
     Date date_created;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+            "^(?=.{1,254}$)(?=.{1,64}@)[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,20}$");
+    private static final Pattern PASSWORD_PATTERN = Pattern
+            .compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$");
 
     public Users(String email, String username, String password) {
         super(1);
@@ -33,6 +40,22 @@ public class Users extends Role {
 
     public boolean isAdmin() {
         return this.id_role == 1;
+    }
+
+    public boolean isValidEmail() {
+        return EMAIL_PATTERN.matcher(this.email).matches();
+    }
+
+    public boolean isValidUsername() {
+        return USERNAME_PATTERN.matcher(this.username).matches();
+    }
+
+    public boolean isValidPassword() {
+        return PASSWORD_PATTERN.matcher(this.password).matches();
+    }
+
+    public boolean isValid() {
+        return isValidEmail() && isValidUsername() && isValidPassword();
     }
 
     public boolean save() {
