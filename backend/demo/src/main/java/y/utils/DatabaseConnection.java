@@ -12,19 +12,58 @@ public class DatabaseConnection {
     private static final String USER = dotenv.get("DB_USERNAME", "");
     private static final String PASS = dotenv.get("DB_PASSWORD", "");
 
+    private static Connection connection;
+
     private DatabaseConnection() {
     }
 
-    public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASS);
+    public static void init() {
+        try {
+            connection = DriverManager.getConnection(URL, USER, PASS);
+            System.out.println("Database connection established and kept open.");
+        } catch (SQLException e) {
+            System.err.println("Database connection failed: " + e.getMessage());
+            connection = null;
+        }
+    }
+
+    public static Connection getConnection() {
+        if (connection == null) {
+            try {
+                init();
+            } catch (Exception e) {
+                System.err.println("Failed to initialize database connection: " + e.getMessage());
+            }
+        }
+        if (connection != null) {
+            try {
+                if (connection.isClosed()) {
+                    init();
+                }
+            } catch (SQLException e) {
+                init();
+            }
+        }
+        return connection;
     }
 
     public static boolean testConnection() {
-        try (Connection conn = getConnection()) {
-            return conn != null && !conn.isClosed();
-        } catch (SQLException e) {
+        try {
+            getConnection();
+            return connection != null && !connection.isClosed();
+        } catch (Exception e) {
             System.err.println("Database connection error: " + e.getMessage());
             return false;
+        }
+    }
+
+    public static void close() {
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException ignored) {
+            }
+            connection = null;
         }
     }
 }

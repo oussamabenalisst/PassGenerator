@@ -37,8 +37,8 @@ public class App {
         });
         ApiController.registerRoutes(app);
 
-        boolean dbConnected = DatabaseConnection.testConnection();
-        System.out.println("Database connection: " + (dbConnected ? "connected" : "error"));
+        DatabaseConnection.init();
+        System.out.println("Database connection: " + (DatabaseConnection.testConnection() ? "connected" : "error"));
 
         app.get("/*", ctx -> {
             String path = ctx.path();
