@@ -2,6 +2,7 @@ package y;
 
 import io.javalin.Javalin;
 import y.controllers.ApiController;
+import y.utils.DatabaseConnection;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -35,6 +36,9 @@ public class App {
             }
         });
         ApiController.registerRoutes(app);
+
+        boolean dbConnected = DatabaseConnection.testConnection();
+        System.out.println("Database connection: " + (dbConnected ? "connected" : "error"));
 
         app.get("/*", ctx -> {
             String path = ctx.path();
