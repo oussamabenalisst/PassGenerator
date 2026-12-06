@@ -170,4 +170,17 @@ public class Users extends Role {
         }
         return false;
     }
+
+    public boolean delete() {
+        String sql = "DELETE FROM users WHERE iduser = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, this.id_user);
+            int rows = ps.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            System.err.println("Error deleting user: " + e.getMessage());
+            return false;
+        }
+    }
 }
