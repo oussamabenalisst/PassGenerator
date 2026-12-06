@@ -89,6 +89,10 @@ public class Users extends Role {
     }
 
     // Setters
+    public void setId_user(int id_user) {
+        this.id_user = id_user;
+    }
+
     public void setEmail_User(String email) {
         this.email = email;
     }
