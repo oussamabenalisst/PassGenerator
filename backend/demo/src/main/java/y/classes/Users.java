@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.regex.Pattern;
 import org.mindrot.jbcrypt.BCrypt;
+import java.util.Arrays;
 import y.utils.DatabaseConnection;
 
 public class Users extends Role {
@@ -220,6 +221,29 @@ public class Users extends Role {
         } catch (SQLException e) {
             System.err.println("Error deleting user: " + e.getMessage());
             return false;
+        }
+    }
+
+    public Users[] getAllUsers() {
+        String sql = "SELECT * FROM users";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            var rs = ps.executeQuery();
+            var users = new Users[0];
+            while (rs.next()) {
+                users = Arrays.copyOf(users, users.length + 1);
+                users[users.length - 1] = new Users(
+                        rs.getInt("iduser"),
+                        rs.getString("email"),
+                        rs.getString("username"),
+                        rs.getString("phone"),
+                        rs.getString("password"),
+                        rs.getInt("idrole"));
+            }
+            return users;
+        } catch (SQLException e) {
+            System.err.println("Error retrieving all users: " + e.getMessage());
+            return new Users[0];
         }
     }
 }
