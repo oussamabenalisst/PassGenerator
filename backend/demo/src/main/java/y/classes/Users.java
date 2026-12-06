@@ -43,6 +43,8 @@ public class Users extends Role {
         this.date_created = date_created;
     }
 
+    // Getters
+
     public int getId_user() {
         return id_user;
     }
@@ -66,6 +68,21 @@ public class Users extends Role {
     public int getId_role() {
         return id_role;
     }
+
+    // Setters
+    public void setEmail_User(String email) {
+        this.email = email;
+    }
+
+    public void setUsername_User(String username) {
+        this.username = username;
+    }
+
+    public void setPassword_User(String password) {
+        this.password = password;
+    }
+
+    // Validation methods
 
     public boolean isAdmin() {
         return this.id_role == 1;
