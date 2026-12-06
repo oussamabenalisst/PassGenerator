@@ -1,10 +1,13 @@
 package y.controllers;
 
+import y.utils.JwtService;
 import io.javalin.http.Context;
 import java.util.Map;
+import y.classes.Users;
 
 public class HelloController {
     public static void hello(Context ctx) {
-        ctx.json(Map.of("message", "Bonjour depuis le backend Java"));
+        JwtService jwt = new JwtService();
+        ctx.json(Map.of("message", jwt.generateToken(new Users("oussama@gmail.com", "oussama", "Password123!"))));
     }
 }
