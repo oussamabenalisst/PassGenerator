@@ -171,6 +171,27 @@ public class Users extends Role {
         return false;
     }
 
+    public Users getUserByEmail() {
+        String sql = "SELECT * FROM users WHERE email = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, this.email);
+            var rs = ps.executeQuery();
+            if (rs.next()) {
+                return new Users(
+                        rs.getInt("iduser"),
+                        rs.getString("email"),
+                        rs.getString("username"),
+                        rs.getString("phone"),
+                        rs.getString("password"),
+                        rs.getInt("idrole"));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error retrieving user by email: " + e.getMessage());
+        }
+        return null;
+    }
+
     public boolean delete() {
         String sql = "DELETE FROM users WHERE iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
