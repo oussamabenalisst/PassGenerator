@@ -11,7 +11,7 @@ public class UsersApi {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final JwtService jwtService = new JwtService();
 
-    public static void addUser(Context ctx) {
+    public static void RegisterUser(Context ctx) {
         try {
             Map<String, Object> body = MAPPER.readValue(ctx.body(), Map.class);
 
