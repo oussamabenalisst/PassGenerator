@@ -18,6 +18,8 @@ public class Users extends Role {
     private static final Pattern PASSWORD_PATTERN = Pattern
             .compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$");
 
+    // Constructors
+
     public Users(String email, String username, String password) {
         super(2);
         this.email = email;
@@ -103,6 +105,8 @@ public class Users extends Role {
     public boolean isValid() {
         return isValidEmail() && isValidUsername() && isValidPassword();
     }
+
+    // actions to perform on the database
 
     public boolean save() {
         String hashed = BCrypt.hashpw(this.password, BCrypt.gensalt());
