@@ -8,6 +8,6 @@ import y.classes.Users;
 public class HelloController {
     public static void hello(Context ctx) {
         JwtService jwt = new JwtService();
-        ctx.json(Map.of("message", jwt.generateToken(new Users("oussama@gmail.com", "oussama", "Password123!"))));
+        ctx.json(Map.of("message", jwt.generateAccessToken(new Users("oussama@gmail.com", "oussama", "Password123!"))));
     }
 }
