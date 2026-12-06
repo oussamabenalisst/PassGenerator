@@ -192,6 +192,24 @@ public class Users extends Role {
         return null;
     }
 
+    public boolean update() {
+        String sql = "UPDATE users SET email = ?, username = ?, phone = ?, password = ?, idrole = ? WHERE iduser = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, this.email);
+            ps.setString(2, this.username);
+            ps.setString(3, this.phone);
+            ps.setString(4, this.password);
+            ps.setInt(5, this.id_role);
+            ps.setInt(6, this.id_user);
+            int rows = ps.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            System.err.println("Error updating user: " + e.getMessage());
+            return false;
+        }
+    }
+
     public boolean delete() {
         String sql = "DELETE FROM users WHERE iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
