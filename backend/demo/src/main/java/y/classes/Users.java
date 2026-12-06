@@ -10,39 +10,52 @@ import y.utils.DatabaseConnection;
 
 public class Users extends Role {
     int id_user = 1;
-    String email, username, password;
+    String email;
+    String phone = "";
+    String username;
+    String password;
+
     Date date_created;
+
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
             "^(?=.{1,254}$)(?=.{1,64}@)[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,20}$");
     private static final Pattern PASSWORD_PATTERN = Pattern
             .compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9]{7,15}$");
 
     // Constructors
 
-    public Users(String email, String username, String password) {
+    // Default constructor for with default role 2 = client
+
+    public Users(String email, String username, String phone, String password) {
         super(2);
         this.email = email;
         this.username = username;
+        this.phone = phone;
         this.password = password;
         this.date_created = new Date();
     }
 
-    public Users(String email, String username, String password, int id_role) {
+    // Constructor for with specified role
+    public Users(String email, String username, String phone, String password, int id_role) {
         super(id_role);
         this.email = email;
         this.username = username;
+        this.phone = phone;
         this.password = password;
         this.date_created = new Date();
     }
 
-    public Users(int id_user, String email, String username, String password, Date date_created, int id_role) {
+    // Constructor for with specified role and id_user
+    public Users(int id_user, String email, String username, String phone, String password, int id_role) {
         super(id_role);
         this.id_user = id_user;
         this.email = email;
         this.username = username;
+        this.phone = phone;
         this.password = password;
-        this.date_created = date_created;
+        this.date_created = new Date();
     }
 
     // Getters
@@ -57,6 +70,10 @@ public class Users extends Role {
 
     public String getUsername() {
         return username;
+    }
+
+    public String getPhone() {
+        return phone;
     }
 
     public String getPassword() {
@@ -84,6 +101,10 @@ public class Users extends Role {
         this.password = password;
     }
 
+    public void setPhone_User(String phone) {
+        this.phone = phone;
+    }
+
     // Validation methods
 
     public boolean isAdmin() {
@@ -102,27 +123,47 @@ public class Users extends Role {
         return PASSWORD_PATTERN.matcher(this.password).matches();
     }
 
+    public boolean isValidPhone() {
+        return PHONE_PATTERN.matcher(this.phone).matches();
+    }
+
     public boolean isValid() {
-        return isValidEmail() && isValidUsername() && isValidPassword();
+        return isValidEmail() && isValidUsername() && isValidPassword() && isValidPhone();
     }
 
     // actions to perform on the database
 
     public boolean save() {
         String hashed = BCrypt.hashpw(this.password, BCrypt.gensalt());
-        String sql = "INSERT INTO users (email, username, password, date_created, idrole) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (email, username, phone, password, date_created, idrole) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql, new String[] { "iduser" })) {
             ps.setString(1, this.email);
             ps.setString(2, this.username);
-            ps.setString(3, hashed);
-            ps.setTimestamp(4, new java.sql.Timestamp(this.date_created.getTime()));
-            ps.setInt(5, this.id_role);
+            ps.setString(3, this.phone);
+            ps.setString(4, hashed);
+            ps.setTimestamp(5, new java.sql.Timestamp(this.date_created.getTime()));
+            ps.setInt(6, this.id_role);
             int rows = ps.executeUpdate();
             return rows > 0;
         } catch (SQLException e) {
             System.err.println("Error saving user: " + e.getMessage());
             return false;
         }
+    }
+
+    public boolean exists() {
+        String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, this.email);
+            var rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error checking if user exists: " + e.getMessage());
+        }
+        return false;
     }
 }

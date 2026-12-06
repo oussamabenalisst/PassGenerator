@@ -2,12 +2,14 @@ package y.controllers;
 
 import y.classes.Users;
 import io.javalin.http.Context;
+import y.utils.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 public class UsersApi {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final JwtService jwtService = new JwtService();
 
     public static void addUser(Context ctx) {
         try {
@@ -15,15 +17,26 @@ public class UsersApi {
 
             Users user = new Users(
                     asString(body.get("email")),
-                    asString(body.get("username")),
+                    asString(body.get("email").toString().substring(0, body.get("email").toString().indexOf("@"))),
+                    asString(body.get("phone")),
                     asString(body.get("password")));
             if (!user.isValid()) {
                 ctx.status(400).json(Map.of("status", "error", "message", "Invalid user data"));
                 return;
             }
+            if (user.exists()) {
+                ctx.status(400).json(Map.of("status", "error", "message", "User already exists"));
+                return;
+            }
             boolean success = user.save();
             if (success) {
-                ctx.json(Map.of("status", "success", "message", "User added successfully"));
+                String accessToken = jwtService.generateAccessToken(user);
+                String refreshToken = jwtService.generateRefreshToken(user);
+                ctx.json(Map.of(
+                        "status", "success",
+                        "message", "User added successfully",
+                        "accessToken", accessToken,
+                        "refreshToken", refreshToken));
             } else {
                 ctx.status(500).json(Map.of("status", "error", "message", "Failed to add user"));
             }
