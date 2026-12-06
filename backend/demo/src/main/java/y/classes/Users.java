@@ -34,8 +34,37 @@ public class Users extends Role {
         this.date_created = new Date();
     }
 
-    public Users(int id_role) {
+    public Users(int id_user, String email, String username, String password, Date date_created, int id_role) {
         super(id_role);
+        this.id_user = id_user;
+        this.email = email;
+        this.username = username;
+        this.password = password;
+        this.date_created = date_created;
+    }
+
+    public int getId_user() {
+        return id_user;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public Date getDate_created() {
+        return date_created;
+    }
+
+    public int getId_role() {
+        return id_role;
     }
 
     public boolean isAdmin() {

@@ -13,7 +13,9 @@ public class UsersApi {
         try {
             Map<String, Object> body = MAPPER.readValue(ctx.body(), Map.class);
 
-            Users user = new Users(asString(body.get("email")), asString(body.get("username")),
+            Users user = new Users(
+                    asString(body.get("email")),
+                    asString(body.get("username")),
                     asString(body.get("password")));
             if (!user.isValid()) {
                 ctx.status(400).json(Map.of("status", "error", "message", "Invalid user data"));
