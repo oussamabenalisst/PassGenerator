@@ -247,6 +247,27 @@ public class Users extends Role {
         }
     }
 
+    public Users getUserById(int id) {
+        String sql = "SELECT * FROM users WHERE iduser = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            var rs = ps.executeQuery();
+            if (rs.next()) {
+                return new Users(
+                        rs.getInt("iduser"),
+                        rs.getString("email"),
+                        rs.getString("username"),
+                        rs.getString("phone"),
+                        rs.getString("password"),
+                        rs.getInt("idrole"));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error retrieving user by ID: " + e.getMessage());
+        }
+        return null;
+    }
+
     public boolean checkPassword(String password) {
         Users userFromDb = this.getUserByEmail();
         if (userFromDb == null) {
