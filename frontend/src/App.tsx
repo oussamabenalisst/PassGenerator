@@ -11,7 +11,7 @@ function App() {
   const [messageType, setMessageType] = useState<"success" | "error" | "">("");
 
   const inputStyle =
-    "w-full rounded-xl border border-gray-700 bg-gray-900/60 px-4 py-3.5 text-white outline-none transition-all duration-200 placeholder:text-gray-500 focus:border-red-900 focus:ring-2 focus:ring-red-900/20 focus:bg-gray-900/90";
+    "w-full rounded border border-gray-600 bg-gray-800 px-4 py-2.5 text-white outline-none transition-colors duration-150 placeholder:text-gray-500 focus:border-red-900 focus:ring-1 focus:ring-red-900";
 
   async function hashPassword(value: string) {
     const data = new TextEncoder().encode(value);
@@ -32,7 +32,7 @@ function App() {
 
     try {
       const accounts = JSON.parse(
-        localStorage.getItem("passgenerator_accounts") || "{}",
+        localStorage.getItem("passgenerator_accounts") || "{}"
       );
 
       if (isRegister) {
@@ -55,12 +55,10 @@ function App() {
 
         localStorage.setItem(
           "passgenerator_accounts",
-          JSON.stringify(accounts),
+          JSON.stringify(accounts)
         );
 
-        setMessage(
-          "Compte créé avec succès ! Vous pouvez maintenant vous connecter.",
-        );
+        setMessage("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
         setMessageType("success");
 
         setIsRegister(false);
@@ -94,32 +92,25 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#050505] px-4 py-12 text-white font-sans">
-      {/* Decorative background elements */}
-      <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-red-900/10 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-red-900/5 rounded-full blur-[120px]"></div>
-      </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#000000] px-4 py-8 text-white font-sans">
+      <div className="w-full max-w-md rounded-lg border border-gray-700 bg-[#0a0a0a] p-6 md:p-8 shadow-lg">
 
-      <div className="relative z-10 w-full max-w-md rounded-[2rem] border border-red-900/40 bg-[#0a0a0a]/80 p-8 md:p-12 shadow-2xl shadow-red-900/20 backdrop-blur-md">
         {/* Header */}
-        <div className="mb-10 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-900 text-white mb-4 shadow-lg shadow-red-900/40">
-            <span className="text-2xl font-bold">P</span>
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-white">
             Pass<span className="text-red-900">Generator</span>
           </h1>
-          <p className="mt-3 text-sm text-gray-400">
+          <p className="mt-2 text-xs text-gray-400">
             {isRegister
               ? "Créez votre compte pour commencer"
               : "Bienvenue ! Connectez-vous à votre compte"}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-300 uppercase tracking-wider">
+            <label className="mb-1.5 block text-xs font-semibold text-gray-400 uppercase tracking-wider">
               Adresse e-mail
             </label>
             <input
@@ -134,7 +125,7 @@ function App() {
 
           {isRegister && (
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-300 uppercase tracking-wider">
+              <label className="mb-1.5 block text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 Numéro de téléphone
               </label>
               <input
@@ -149,7 +140,7 @@ function App() {
           )}
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-300 uppercase tracking-wider">
+            <label className="mb-1.5 block text-xs font-semibold text-gray-400 uppercase tracking-wider">
               Mot de passe
             </label>
             <input
@@ -165,7 +156,7 @@ function App() {
 
           {isRegister && (
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-300 uppercase tracking-wider">
+              <label className="mb-1.5 block text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 Confirmer le mot de passe
               </label>
               <input
@@ -182,10 +173,10 @@ function App() {
 
           {message && (
             <div
-              className={`rounded-xl border p-3.5 text-center text-sm font-medium transition-all duration-200 ${
+              className={`rounded border p-2 text-center text-xs font-medium ${
                 messageType === "success"
-                  ? "border-red-900/30 bg-red-900/5 text-red-400"
-                  : "border-red-900/30 bg-red-900/5 text-red-400"
+                  ? "border-red-900/20 bg-red-900/5 text-red-400"
+                  : "border-red-900/20 bg-red-900/5 text-red-400"
               }`}
             >
               {message}
@@ -194,13 +185,14 @@ function App() {
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-red-900 py-4 font-bold text-white shadow-lg shadow-red-900/25 transition-all duration-200 hover:bg-red-800 hover:shadow-red-900/40 active:scale-[0.97] uppercase tracking-wide text-sm"
+            className="w-full rounded bg-red-900 py-3 font-bold text-white transition-colors duration-150 hover:bg-red-800 active:scale-[0.98] uppercase tracking-wide text-xs"
           >
             {isRegister ? "Créer le compte" : "Se connecter"}
           </button>
+
         </form>
 
-        <p className="mt-10 text-center text-sm text-gray-500">
+        <p className="mt-6 text-center text-xs text-gray-500">
           {isRegister
             ? "Vous avez déjà un compte ?"
             : "Vous n'avez pas de compte ?"}
@@ -211,15 +203,16 @@ function App() {
               setMessage("");
               setMessageType("");
             }}
-            className="ml-2 font-bold text-red-400 hover:text-red-300 transition-colors"
+            className="ml-1 font-bold text-red-400 hover:text-red-300"
           >
             {isRegister ? "Se connecter" : "Créer un compte"}
           </button>
         </p>
 
-        <p className="mt-8 text-center text-xs text-gray-600 uppercase tracking-wider">
-          © 2026 PassGenerator. Tous droits réservés.
+        <p className="mt-6 text-center text-[10px] text-gray-600 uppercase tracking-wider">
+          © 2026 PassGenerator.
         </p>
+
       </div>
     </div>
   );
