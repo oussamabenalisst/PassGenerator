@@ -6,7 +6,7 @@ import y.utils.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
-public class UsersApi {
+public class auth {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final JwtService jwtService = new JwtService();
@@ -42,6 +42,39 @@ public class UsersApi {
             }
         } catch (Exception e) {
             System.err.println("Error adding user: " + e.getMessage());
+            ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
+        }
+    }
+
+    public static void LoginUser(Context ctx) {
+        try {
+            Map<String, Object> body = MAPPER.readValue(ctx.body(), Map.class);
+            String email = asString(body.get("email"));
+            String password = asString(body.get("password"));
+            Users user = new Users(
+                    email,
+                    email.substring(0, email.indexOf("@")),
+                    "",
+                    password);
+            if (!user.isValidEmail() || !user.isValidPassword()) {
+                ctx.status(400).json(Map.of("status", "error", "message", "Invalid email or password format"));
+                return;
+            }
+            user = user.getUserByEmail();
+            if (user == null || !user.checkPassword(password)) {
+                ctx.status(401).json(Map.of("status", "error", "message", "Invalid email or password"));
+                return;
+            }
+
+            String accessToken = jwtService.generateAccessToken(user);
+            String refreshToken = jwtService.generateRefreshToken(user);
+            ctx.json(Map.of(
+                    "status", "success",
+                    "message", "Login successful",
+                    "accessToken", accessToken,
+                    "refreshToken", refreshToken));
+        } catch (Exception e) {
+            System.err.println("Error logging in user: " + e.getMessage());
             ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
         }
     }

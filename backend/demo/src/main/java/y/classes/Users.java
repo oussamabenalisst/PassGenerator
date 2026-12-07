@@ -246,4 +246,12 @@ public class Users extends Role {
             return new Users[0];
         }
     }
+
+    public boolean checkPassword(String password) {
+        Users userFromDb = this.getUserByEmail();
+        if (userFromDb == null) {
+            return false;
+        }
+        return BCrypt.checkpw(password, userFromDb.getPassword());
+    }
 }
