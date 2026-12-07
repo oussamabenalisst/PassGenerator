@@ -13,7 +13,8 @@ Le `desktop-launcher` est une application de bureau autonome construite avec **J
 │         Fenêtre JavaFX              │
 │  ┌───────────────────────────────┐  │
 │  │  Barre de titre (noire)        │  │
-│  │  [PassGenerator]  [−] [×]      │  │
+│  │  [PassGenerator]     [─] [□]   │  │
+│  │                            [✕] │  │
 │  ├───────────────────────────────┤  │
 │  │                               │  │
 │  │      WebView (JavaFX)         │  │
@@ -28,10 +29,11 @@ Le `desktop-launcher` est une application de bureau autonome construite avec **J
 1. L'utilisateur lance `y.DesktopLauncher`
 2. La méthode `init()` configure les propriétés système JavaFX (performance)
 3. La méthode `start()` :
-   - Crée une fenêtre `Stage` sans décoration système (`UNDECORATED`)
+   - Crée une fenêtre `Stage` sans décoration système (`StageStyle.UNDECORATED`)
    - Instancie un composant `WebView`
    - Charge l'URL `http://localhost:7000/?v=<timestamp>`
-   - Affiche la fenêtre avec une barre de titre personnalisée noire
+   - Crée une barre de titre personnalisée noire avec boutons de contrôle
+   - Affiche la fenêtre
 4. Le backend Javalin doit déjà être démarré sur le port 7000
 
 ## 4. Détails techniques
@@ -41,14 +43,28 @@ Le `desktop-launcher` est une application de bureau autonome construite avec **J
 Comme `StageStyle.UNDECORATED` supprime la barre de titre native de Windows, une barre personnalisée est créée avec `HBox` :
 - Titre "PassGenerator" à gauche
 - Espaceur flexible (`Region`) pour pousser les boutons à droite
-- Bouton de réduction (−)
-- Bouton de fermeture (×)
+- Bouton de réduction (`─`)
+- Bouton de maximisation/restauration (`□` / `❐`)
+- Bouton de fermeture (`✕`)
+
+### Gestion des boutons de contrôle
+
+Chaque bouton possède un style personnalisé avec effet de survol (`hover`) :
+- **Réduction** (`─`) : fond noir, texte gris `#888888`, survol fond `#333333` texte blanc
+- **Maximisation** (`□`) : fond noir, texte gris `#888888`, survol fond `#333333` texte blanc
+- **Fermeture** (`✕`) : fond noir, texte gris `#888888`, survol fond rouge `#8b0000` texte blanc
 
 ### Déplacement de la fenêtre
 
 Puisque la barre de titre native est supprimée, le déplacement de la fenêtre est géré manuellement :
 - `setOnMousePressed` : enregistre la position initiale de la souris
 - `setOnMouseDragged` : déplace la fenêtre selon les coordonnées de la souris
+
+### Gestion de la maximisation
+
+Un écouteur sur `primaryStage.maximizedProperty()` ajuste la taille du WebView :
+- **Fenêtre maximisée** : suppression du margé supérieur (35px) pour utiliser tout l'espace
+- **Fenêtre restaurée** : réapplication du margé supérieur (35px) pour laisser place à la barre de titre
 
 ### Propriétés système (performance)
 
@@ -65,6 +81,14 @@ Dans la méthode `init()` :
 - `setJavaScriptEnabled(true)` : active JavaScript (nécessaire pour React)
 - `setUserAgent` : simule un navigateur Chrome moderne pour une meilleure compatibilité
 - `load(BACKEND_URL)` : charge l'interface servie par le backend
+
+### Mise en page (Layout)
+
+- `VBox` : conteneur principal avec la barre de titre en haut et le WebView en dessous
+- `StackPane` : contient le WebView centré
+- `VBox.setVgrow(root, Priority.ALWAYS)` : permet au WebView de s'étendre verticalement
+- `HBox.setHgrow(root, Priority.ALWAYS)` : permet au WebView de s'étendre horizontalement
+- `scene.setFill(Color.TRANSPARENT)` : fond de scène transparent
 
 ## 5. Prérequis
 

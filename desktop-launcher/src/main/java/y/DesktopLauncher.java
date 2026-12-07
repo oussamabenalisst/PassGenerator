@@ -81,13 +81,11 @@ public class DesktopLauncher extends Application {
 
         StackPane root = new StackPane();
         root.getChildren().add(webView);
-        // لا نستخدم هامش ثابت هنا، سنستخدم VBox مع مسافة للأسفل
         StackPane.setMargin(webView, new javafx.geometry.Insets(35, 0, 0, 0));
         root.setPrefSize(1024, 768 - 35);
 
         VBox layout = new VBox(titleBar, root);
         layout.setStyle("-fx-background-color: #000000;");
-        // جعل VBox يتوسع لملء النافذة عند التكبير
         VBox.setVgrow(root, javafx.scene.layout.Priority.ALWAYS);
         HBox.setHgrow(root, javafx.scene.layout.Priority.ALWAYS);
 
@@ -95,14 +93,10 @@ public class DesktopLauncher extends Application {
         scene.setFill(Color.TRANSPARENT);
         primaryStage.setScene(scene);
         primaryStage.show();
-
-        // الاستماع لتغيير حالة التكبير لضبط حجم WebView
         primaryStage.maximizedProperty().addListener((obs, wasMaximized, isNowMaximized) -> {
             if (isNowMaximized) {
-                // عند التكبير، إزالة الهامش العلوي واستخدام كامل المساحة
                 StackPane.setMargin(webView, new javafx.geometry.Insets(0));
             } else {
-                // عند العودة للحجم الطبيعي، إعادة الهامش لشريط العنوان
                 StackPane.setMargin(webView, new javafx.geometry.Insets(35, 0, 0, 0));
             }
         });
