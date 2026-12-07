@@ -42,12 +42,16 @@ public class DesktopLauncher extends Application {
         Region spacer = new Region();
         HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
 
-        Button minimizeBtn = new Button("−");
-        minimizeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: white; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35;");
+        Button minimizeBtn = new Button("─");
+        minimizeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: #888888; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 16px; -fx-font-weight: bold;");
+        minimizeBtn.setOnMouseEntered(e -> minimizeBtn.setStyle("-fx-background-color: #333333; -fx-text-fill: white; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 16px; -fx-font-weight: bold;"));
+        minimizeBtn.setOnMouseExited(e -> minimizeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: #888888; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 16px; -fx-font-weight: bold;"));
         minimizeBtn.setOnAction(e -> primaryStage.setIconified(true));
 
         Button maximizeBtn = new Button("□");
-        maximizeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: white; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35;");
+        maximizeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: #888888; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 14px;");
+        maximizeBtn.setOnMouseEntered(e -> maximizeBtn.setStyle("-fx-background-color: #333333; -fx-text-fill: white; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 14px;"));
+        maximizeBtn.setOnMouseExited(e -> maximizeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: #888888; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 14px;"));
         maximizeBtn.setOnAction(e -> {
             if (primaryStage.isMaximized()) {
                 primaryStage.setMaximized(false);
@@ -58,8 +62,10 @@ public class DesktopLauncher extends Application {
             }
         });
 
-        Button closeBtn = new Button("×");
-        closeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: white; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35;");
+        Button closeBtn = new Button("X");
+        closeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: #888888; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 16px; -fx-font-weight: bold;");
+        closeBtn.setOnMouseEntered(e -> closeBtn.setStyle("-fx-background-color: #8b0000; -fx-text-fill: white; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 16px; -fx-font-weight: bold;"));
+        closeBtn.setOnMouseExited(e -> closeBtn.setStyle("-fx-background-color: #000000; -fx-text-fill: #888888; -fx-cursor: hand; -fx-pref-width: 35; -fx-pref-height: 35; -fx-font-size: 16px; -fx-font-weight: bold;"));
         closeBtn.setOnAction(e -> primaryStage.close());
 
         titleBar.getChildren().addAll(titleLabel, spacer, minimizeBtn, maximizeBtn, closeBtn);
