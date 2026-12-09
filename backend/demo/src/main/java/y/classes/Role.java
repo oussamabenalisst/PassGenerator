@@ -67,4 +67,21 @@ public class Role {
             return new Role[0];
         }
     }
+
+    private Role getRoleById() {
+        String sql = "SELECT * FROM roles WHERE id_role = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, this.id_role);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return new Role(
+                        rs.getInt("id_role"),
+                        rs.getString("role_name"));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error retrieving role by ID: " + e.getMessage());
+        }
+        return null;
+    }
 }
