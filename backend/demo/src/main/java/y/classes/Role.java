@@ -48,4 +48,23 @@ public class Role {
         }
 
     }
+
+    public Role[] getAllRoles() {
+        String sql = "SELECT * FROM roles";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+            Role[] roles = new Role[0];
+            while (rs.next()) {
+                roles = java.util.Arrays.copyOf(roles, roles.length + 1);
+                roles[roles.length - 1] = new Role(
+                        rs.getInt("id_role"),
+                        rs.getString("role_name"));
+            }
+            return roles;
+        } catch (SQLException e) {
+            System.err.println("Error retrieving all roles: " + e.getMessage());
+            return new Role[0];
+        }
+    }
 }
