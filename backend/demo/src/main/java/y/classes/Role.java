@@ -1,5 +1,11 @@
 package y.classes;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import y.utils.DatabaseConnection;
+
 public class Role {
     int id_role = 1;
     String role_name = "";
@@ -8,16 +14,38 @@ public class Role {
         this.id_role = id_role;
         this.role_name = role_name;
     }
+
+    public Role(int id_role) {
+        this.id_role = id_role;
+    }
+
     public int getId_role() {
         return id_role;
     }
+
     public void setId_role(int id_role) {
         this.id_role = id_role;
     }
+
     public String getRole_name() {
         return role_name;
     }
+
     public void setRole_name(String role_name) {
         this.role_name = role_name;
+    }
+
+    public boolean exists() {
+        String sql = "SELECT * FROM roles WHERE id_role = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, this.id_role);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+
     }
 }
