@@ -129,4 +129,22 @@ public class Accounts extends Users {
         }
     }
 
+    public boolean save() {
+        String sql = "INSERT INTO accounts (iduser, account_type, account_pass, date_created, date_updated, details_encryption) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, this.id_user);
+            stmt.setString(2, this.account_type);
+            stmt.setString(3, this.account_pass);
+            stmt.setDate(4, new java.sql.Date(this.date_created.getTime()));
+            stmt.setDate(5, new java.sql.Date(this.date_updated.getTime()));
+            stmt.setString(6, this.details_encryption);
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
 }
