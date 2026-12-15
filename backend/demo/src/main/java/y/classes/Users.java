@@ -6,7 +6,8 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.regex.Pattern;
 import org.mindrot.jbcrypt.BCrypt;
-import java.util.Arrays;
+import java.util.List;
+import java.util.ArrayList;
 import y.utils.DatabaseConnection;
 
 public class Users extends Role {
@@ -224,26 +225,25 @@ public class Users extends Role {
         }
     }
 
-    public Users[] getAllUsers() {
+    public List<Users> getAllUsers() {
         String sql = "SELECT * FROM users";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             var rs = ps.executeQuery();
-            var users = new Users[0];
+            var users = new ArrayList<Users>();
             while (rs.next()) {
-                users = Arrays.copyOf(users, users.length + 1);
-                users[users.length - 1] = new Users(
+                users.add(new Users(
                         rs.getInt("iduser"),
                         rs.getString("email"),
                         rs.getString("username"),
                         rs.getString("phone"),
                         rs.getString("password"),
-                        rs.getInt("idrole"));
+                        rs.getInt("idrole")));
             }
             return users;
         } catch (SQLException e) {
             System.err.println("Error retrieving all users: " + e.getMessage());
-            return new Users[0];
+            return new ArrayList<Users>();
         }
     }
 
