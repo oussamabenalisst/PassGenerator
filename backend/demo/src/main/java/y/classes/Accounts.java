@@ -28,4 +28,44 @@ public class Accounts extends Users {
         this.details_encryption = details_encryption;
     }
 
+    // Getters and Setters
+
+    public int getId_account() {
+        return id_account;
+    }
+    public void setId_account(int id_account) {
+        this.id_account = id_account;
+    }
+    public String getAccount_type() {
+        return account_type;
+    }
+    public void setAccount_type(String account_type) {
+        this.account_type = account_type;
+    }
+    public String getAccount_pass() {
+        return account_pass;
+    }
+    public void setAccount_pass(String account_pass) {
+        this.account_pass = account_pass;
+    }
+    public Date getDate_created() {
+        return date_created;
+    }
+    public void setDate_created(Date date_created) {
+        this.date_created = date_created;
+    }
+    public Date getDate_updated() {
+        return date_updated;
+    }
+    public void setDate_updated(Date date_updated) {
+        this.date_updated = date_updated;
+    }
+    public String getDetails_encryption() {
+        return details_encryption;
+    }
+    public void setDetails_encryption(String details_encryption) {
+        this.details_encryption = details_encryption;
+    }
+
+
 }
