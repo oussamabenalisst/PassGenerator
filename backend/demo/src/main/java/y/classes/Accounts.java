@@ -7,7 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import y.utils.DatabaseConnection;
 import java.util.List;
-import y.classes.Users;
+import java.util.ArrayList;
 
 public class Accounts extends Users {
     int id_account;
@@ -92,16 +92,15 @@ public class Accounts extends Users {
         }
     }
 
-    public Accounts[] getAllAccounts() {
+    public List<Accounts> getAllAccounts() {
         String sql = "SELECT * FROM accounts where iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, this.id_user);
             ResultSet rs = ps.executeQuery();
-            Accounts[] accounts = new Accounts[0];
+            List<Accounts> accounts = new ArrayList<>();
             while (rs.next()) {
-                accounts = java.util.Arrays.copyOf(accounts, accounts.length + 1);
-                accounts[accounts.length - 1] = new Accounts(
+                accounts.add(new Accounts(
                         rs.getInt("id_account"),
                         rs.getString("account_type"),
                         rs.getString("account_pass"),
@@ -109,12 +108,12 @@ public class Accounts extends Users {
                         rs.getDate("date_updated"),
                         rs.getString("details_encryption"),
                         rs.getInt("iduser"),
-                        null, null, null, null, 0);
+                        null, null, null, null, 0));
             }
             return accounts;
         } catch (SQLException e) {
             e.printStackTrace();
-            return new Accounts[0];
+            return new ArrayList<>();
         }
     }
 
