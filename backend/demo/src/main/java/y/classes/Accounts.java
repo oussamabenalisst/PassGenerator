@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import y.utils.DatabaseConnection;
+import java.util.List;
 import y.classes.Users;
 
 public class Accounts extends Users {
@@ -88,6 +89,32 @@ public class Accounts extends Users {
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
+        }
+    }
+
+    public Accounts[] getAllAccounts() {
+        String sql = "SELECT * FROM accounts where iduser = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, this.id_user);
+            ResultSet rs = ps.executeQuery();
+            Accounts[] accounts = new Accounts[0];
+            while (rs.next()) {
+                accounts = java.util.Arrays.copyOf(accounts, accounts.length + 1);
+                accounts[accounts.length - 1] = new Accounts(
+                        rs.getInt("id_account"),
+                        rs.getString("account_type"),
+                        rs.getString("account_pass"),
+                        rs.getDate("date_created"),
+                        rs.getDate("date_updated"),
+                        rs.getString("details_encryption"),
+                        rs.getInt("iduser"),
+                        null, null, null, null, 0);
+            }
+            return accounts;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return new Accounts[0];
         }
     }
 
