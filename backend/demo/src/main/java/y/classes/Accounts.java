@@ -29,6 +29,18 @@ public class Accounts extends Users {
         this.details_encryption = details_encryption;
     }
 
+    Accounts(Users user, int id_account, String account_type, String account_pass, Date date_created, Date date_updated,
+            String details_encryption) {
+        super(user.getId_user(), user.getEmail(), user.getUsername(), user.getPhone(), user.getPassword(),
+                user.getId_role());
+        this.id_account = id_account;
+        this.account_type = account_type;
+        this.account_pass = account_pass;
+        this.date_created = date_created;
+        this.date_updated = date_updated;
+        this.details_encryption = details_encryption;
+    }
+
     // Getters and Setters
 
     public int getId_account() {
@@ -92,7 +104,7 @@ public class Accounts extends Users {
         }
     }
 
-    public List<Accounts> getAllAccounts() {
+    public List<Accounts> getAllAccountsUser() {
         String sql = "SELECT * FROM accounts where iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
