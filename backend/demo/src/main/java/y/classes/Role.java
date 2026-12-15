@@ -7,8 +7,8 @@ import java.sql.SQLException;
 import y.utils.DatabaseConnection;
 
 public class Role {
-    int id_role = 1;
-    String role_name = "";
+    protected int id_role = 1;
+    protected String role_name = "";
 
     public Role(int id_role, String role_name) {
         this.id_role = id_role;

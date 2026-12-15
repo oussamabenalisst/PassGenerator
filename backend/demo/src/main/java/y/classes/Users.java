@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import y.utils.DatabaseConnection;
 
 public class Users extends Role {
-    int id_user = 1;
-    String email;
-    String phone = "";
-    String username;
-    String password;
+    protected int id_user = 1;
+    protected String email;
+    protected String phone = "";
+    protected String username;
+    protected String password;
 
     Date date_created;
 

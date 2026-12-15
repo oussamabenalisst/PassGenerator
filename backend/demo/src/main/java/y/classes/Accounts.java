@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class Accounts extends Users {
-    int id_account;
-    String account_type;
-    String account_pass;
-    Date date_created;
-    Date date_updated;
-    String details_encryption;
+    private int id_account;
+    private String account_type;
+    private String account_pass;
+    private Date date_created;
+    private Date date_updated;
+    private String details_encryption;
 
     Accounts(int id_account, String account_type, String account_pass, Date date_created, Date date_updated,
             String details_encryption, int id_user, String email, String username, String phone, String password,
