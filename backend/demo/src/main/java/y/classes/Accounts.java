@@ -139,6 +139,27 @@ public class Accounts extends Users {
         }
     }
 
+    public Accounts getAccountById() {
+        String sql = "SELECT * FROM accounts WHERE id_account = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, this.id_account);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return new Accounts(
+                        rs.getInt("id_account"),
+                        rs.getString("account_type"),
+                        rs.getString("account_username"),
+                        rs.getString("account_pass"),
+                        rs.getDate("date_created"),
+                        rs.getDate("date_updated"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     public boolean deleteAccount() {
         String sql = "DELETE FROM accounts WHERE id_account = ?";
         try (Connection conn = DatabaseConnection.getConnection();
