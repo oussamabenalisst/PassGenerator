@@ -1,5 +1,6 @@
 package y.classes;
 
+import y.utils.AesGcmService;
 import java.util.Date;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -140,6 +141,7 @@ public class Accounts extends Users {
     }
 
     public Accounts getAccountById() {
+        AesGcmService aesService = AesGcmService.fromEnvironment();
         String sql = "SELECT * FROM accounts WHERE id_account = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -150,7 +152,7 @@ public class Accounts extends Users {
                         rs.getInt("id_account"),
                         rs.getString("account_type"),
                         rs.getString("account_username"),
-                        rs.getString("account_pass"),
+                        aesService.decrypt(rs.getString("account_pass")),
                         rs.getDate("date_created"),
                         rs.getDate("date_updated"));
             }
@@ -174,12 +176,13 @@ public class Accounts extends Users {
     }
 
     public boolean update() {
+        AesGcmService aesService = AesGcmService.fromEnvironment();
         String sql = "UPDATE accounts SET account_type = ?, account_username = ?, account_pass = ?, date_updated = ? WHERE id_account = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, this.account_type);
             ps.setString(2, this.account_username);
-            ps.setString(3, this.account_pass);
+            ps.setString(3, aesService.encrypt(this.account_pass));
             ps.setDate(4, new java.sql.Date(this.date_updated.getTime()));
             ps.setInt(5, this.id_account);
             int rowsAffected = ps.executeUpdate();
@@ -191,12 +194,13 @@ public class Accounts extends Users {
     }
 
     public boolean save() {
+        AesGcmService aesService = AesGcmService.fromEnvironment();
         String sql = "INSERT INTO accounts (iduser, account_type, account_pass, date_created, date_updated) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, this.id_user);
             stmt.setString(2, this.account_type);
-            stmt.setString(3, this.account_pass);
+            stmt.setString(3, aesService.encrypt(this.account_pass));
             stmt.setDate(4, new java.sql.Date(this.date_created.getTime()));
             stmt.setDate(5, new java.sql.Date(this.date_updated.getTime()));
             int rowsAffected = stmt.executeUpdate();
