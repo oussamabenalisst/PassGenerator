@@ -31,5 +31,3 @@ create table accounts (
    date_created       timestamp default current_timestamp,
    date_updated       timestamp default current_timestamp
 )
-
-ins

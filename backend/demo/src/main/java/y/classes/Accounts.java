@@ -139,6 +139,23 @@ public class Accounts extends Users {
         }
     }
 
+    public boolean update() {
+        String sql = "UPDATE accounts SET account_type = ?, account_username = ?, account_pass = ?, date_updated = ? WHERE id_account = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, this.account_type);
+            ps.setString(2, this.account_username);
+            ps.setString(3, this.account_pass);
+            ps.setDate(4, new java.sql.Date(this.date_updated.getTime()));
+            ps.setInt(5, this.id_account);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public boolean save() {
         String sql = "INSERT INTO accounts (iduser, account_type, account_pass, date_created, date_updated) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
