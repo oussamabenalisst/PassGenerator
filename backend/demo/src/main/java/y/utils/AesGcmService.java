@@ -76,5 +76,24 @@ public final class AesGcmService {
         return new AesGcmService(loadMasterKeyFromEnvironment());
     }
 
+    public String encrypt(String plainText) {
+        if (plainText == null) {
+            throw new IllegalArgumentException("Plaintext must not be null.");
+        }
+
+        byte[] iv = new byte[IV_LENGTH_BYTES];
+        SECURE_RANDOM.nextBytes(iv);
+
+        try {
+            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+            cipher.init(Cipher.ENCRYPT_MODE, masterKey, new GCMParameterSpec(TAG_LENGTH_BITS, iv));
+            byte[] ciphertextWithTag = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+            return VERSION + ":" + Base64.getEncoder().encodeToString(iv) + ":"
+                    + Base64.getEncoder().encodeToString(ciphertextWithTag);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Unable to encrypt plaintext with AES-256-GCM.", e);
+        }
+    }
+
     
 }
