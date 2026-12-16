@@ -46,5 +46,35 @@ public final class AesGcmService {
         }
     }
 
+    public static SecretKey loadMasterKeyFromEnvironment() {
+        String encodedKey = System.getenv("Key");
+        if (encodedKey == null || encodedKey.isBlank()) {
+            encodedKey = Dotenv.configure().ignoreIfMissing().load().get("Key");
+        }
+        if (encodedKey == null || encodedKey.isBlank()) {
+            throw new IllegalStateException("Key is not set in the environment or backend/demo/.env.");
+        }
+
+        try {
+            byte[] keyBytes = Base64.getDecoder().decode(encodedKey);
+            if (keyBytes.length != KEY_LENGTH_BYTES) {
+                Arrays.fill(keyBytes, (byte) 0);
+                throw new IllegalArgumentException("Key must decode to exactly 32 bytes (256 bits).");
+            }
+            try {
+                return new SecretKeySpec(keyBytes, "AES");
+            } finally {
+                Arrays.fill(keyBytes, (byte) 0);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException(
+                    "Key must be valid Base64 encoding of exactly 32 bytes (256 bits).", e);
+        }
+    }
+
+    public static AesGcmService fromEnvironment() {
+        return new AesGcmService(loadMasterKeyFromEnvironment());
+    }
+
     
 }
