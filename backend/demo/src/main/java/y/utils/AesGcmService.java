@@ -25,5 +25,26 @@ public final class AesGcmService {
 
     private final SecretKey masterKey;
 
+    public AesGcmService(SecretKey masterKey) {
+        if (masterKey == null || !"AES".equalsIgnoreCase(masterKey.getAlgorithm())) {
+            throw new IllegalArgumentException("The master key must be a valid AES key.");
+        }
+
+        byte[] encodedKey = masterKey.getEncoded();
+        if (encodedKey == null) {
+            throw new IllegalArgumentException("The master key must expose its encoded key bytes.");
+        }
+        if (encodedKey.length != KEY_LENGTH_BYTES) {
+            throw new IllegalArgumentException("The AES master key must be exactly 32 bytes (256 bits).");
+        }
+
+        byte[] keyCopy = encodedKey.clone();
+        try {
+            this.masterKey = new SecretKeySpec(keyCopy, "AES");
+        } finally {
+            Arrays.fill(keyCopy, (byte) 0);
+        }
+    }
+
     
 }
