@@ -139,6 +139,19 @@ public class Accounts extends Users {
         }
     }
 
+    public boolean deleteAccount() {
+        String sql = "DELETE FROM accounts WHERE id_account = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, this.id_account);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public boolean update() {
         String sql = "UPDATE accounts SET account_type = ?, account_username = ?, account_pass = ?, date_updated = ? WHERE id_account = ?";
         try (Connection conn = DatabaseConnection.getConnection();
