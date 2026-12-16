@@ -95,5 +95,42 @@ public final class AesGcmService {
         }
     }
 
-    
+    public String decrypt(String encryptedPayload) {
+        if (encryptedPayload == null) {
+            throw new IllegalArgumentException("Encrypted payload must not be null.");
+        }
+
+        String[] parts = encryptedPayload.split(":", -1);
+        if (parts.length != 3 || !VERSION.equals(parts[0])) {
+            throw new IllegalArgumentException(
+                    "Encrypted payload must use the format v1:<base64_iv>:<base64_ciphertext>.");
+        }
+
+        byte[] iv;
+        byte[] ciphertextWithTag;
+        try {
+            iv = Base64.getDecoder().decode(parts[1]);
+            ciphertextWithTag = Base64.getDecoder().decode(parts[2]);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Encrypted payload contains invalid Base64 data.", e);
+        }
+
+        if (iv.length != IV_LENGTH_BYTES) {
+            throw new IllegalArgumentException("Encrypted payload IV must be exactly 12 bytes.");
+        }
+        if (ciphertextWithTag.length < TAG_LENGTH_BYTES) {
+            throw new IllegalArgumentException("Encrypted payload is too short to contain a GCM authentication tag.");
+        }
+
+        try {
+            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+            cipher.init(Cipher.DECRYPT_MODE, masterKey, new GCMParameterSpec(TAG_LENGTH_BITS, iv));
+            return new String(cipher.doFinal(ciphertextWithTag), StandardCharsets.UTF_8);
+        } catch (AEADBadTagException e) {
+            throw new IllegalArgumentException(
+                    "AES-GCM authentication failed; the payload was tampered with or the key is incorrect.", e);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Unable to decrypt payload with AES-256-GCM.", e);
+        }
+    }
 }
