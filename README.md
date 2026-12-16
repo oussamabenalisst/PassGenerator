@@ -120,6 +120,9 @@ SERVER_PORT=7000
 # --- Configuration JWT (authentification) ---
 JWT_SECRET=votre_cle_secrete_ici
 JWT_EXPIRATION=60
+
+# --- Chiffrement AES-256-GCM ---
+Key=<cle_AES_256_encodee_en_Base64>
 ```
 
 ### Table des variables d'environnement
@@ -135,6 +138,21 @@ JWT_EXPIRATION=60
 | `SERVER_PORT` | `7000` | Port du serveur Javalin |
 | `JWT_SECRET` | `votre_cle_secrete` | Clé secrète pour signer les tokens JWT |
 | `JWT_EXPIRATION` | `60` | Durée de validité du token JWT en minutes |
+| `Key` | aucune | Clé AES-256 de 32 octets encodée en Base64, utilisée par `AesGcmService` |
+
+Générez une clé AES-256 aléatoire sous PowerShell et ajoutez le résultat à `backend/demo/.env` :
+
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Le backend charge la clé depuis l'environnement ou `.env`. Exemple d'utilisation :
+
+```java
+AesGcmService aes = AesGcmService.fromEnvironment();
+String payload = aes.encrypt("texte confidentiel");
+String plaintext = aes.decrypt(payload);
+```
 
 ### Comment générer une clé secrète JWT sur Windows
 
