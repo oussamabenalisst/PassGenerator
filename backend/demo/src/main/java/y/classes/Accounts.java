@@ -12,33 +12,45 @@ import java.util.ArrayList;
 public class Accounts extends Users {
     private int id_account;
     private String account_type;
+    private String account_username;
     private String account_pass;
     private Date date_created;
     private Date date_updated;
-    private String details_encryption;
 
-    Accounts(int id_account, String account_type, String account_pass, Date date_created, Date date_updated,
-            String details_encryption, int id_user, String email, String username, String phone, String password,
-            int id_role) {
-        super(id_user, email, username, phone, password, id_role);
-        this.id_account = id_account;
-        this.account_type = account_type;
-        this.account_pass = account_pass;
-        this.date_created = date_created;
-        this.date_updated = date_updated;
-        this.details_encryption = details_encryption;
-    }
-
-    Accounts(Users user, int id_account, String account_type, String account_pass, Date date_created, Date date_updated,
-            String details_encryption) {
+    Accounts(Users user, int id_account, String account_type, String account_username, String account_pass,
+            Date date_created,
+            Date date_updated) {
         super(user.getId_user(), user.getEmail(), user.getUsername(), user.getPhone(), user.getPassword(),
                 user.getId_role());
         this.id_account = id_account;
         this.account_type = account_type;
+        this.account_username = account_username;
         this.account_pass = account_pass;
         this.date_created = date_created;
         this.date_updated = date_updated;
-        this.details_encryption = details_encryption;
+    }
+
+    Accounts(int id_account, String account_type, String account_username, String account_pass,
+            Date date_created,
+            Date date_updated) {
+        super(0, null, null, null, null, 0);
+        this.id_account = id_account;
+        this.account_type = account_type;
+        this.account_username = account_username;
+        this.account_pass = account_pass;
+        this.date_created = date_created;
+        this.date_updated = date_updated;
+    }
+
+    Accounts(Users user, Accounts account) {
+        super(user.getId_user(), user.getEmail(), user.getUsername(), user.getPhone(), user.getPassword(),
+                user.getId_role());
+        this.id_account = account.getId_account();
+        this.account_type = account.getAccount_type();
+        this.account_username = account.getAccount_username();
+        this.account_pass = account.getAccount_pass();
+        this.date_created = account.getDate_created();
+        this.date_updated = account.getDate_updated();
     }
 
     // Getters and Setters
@@ -57,6 +69,14 @@ public class Accounts extends Users {
 
     public void setAccount_type(String account_type) {
         this.account_type = account_type;
+    }
+
+    public String getAccount_username() {
+        return account_username;
+    }
+
+    public void setAccount_username(String account_username) {
+        this.account_username = account_username;
     }
 
     public String getAccount_pass() {
@@ -83,14 +103,6 @@ public class Accounts extends Users {
         this.date_updated = date_updated;
     }
 
-    public String getDetails_encryption() {
-        return details_encryption;
-    }
-
-    public void setDetails_encryption(String details_encryption) {
-        this.details_encryption = details_encryption;
-    }
-
     public boolean exists() {
         String sql = "SELECT * FROM accounts WHERE id_account = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -105,7 +117,7 @@ public class Accounts extends Users {
     }
 
     public List<Accounts> getAllAccountsUser() {
-        String sql = "SELECT * FROM accounts where iduser = ?";
+        String sql = "select id_account, iduser, account_type, account_username, account_pass, date_created, date_updated from accounts  where iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, this.id_user);
@@ -115,12 +127,10 @@ public class Accounts extends Users {
                 accounts.add(new Accounts(
                         rs.getInt("id_account"),
                         rs.getString("account_type"),
+                        rs.getString("account_username"),
                         rs.getString("account_pass"),
                         rs.getDate("date_created"),
-                        rs.getDate("date_updated"),
-                        rs.getString("details_encryption"),
-                        rs.getInt("iduser"),
-                        null, null, null, null, 0));
+                        rs.getDate("date_updated")));
             }
             return accounts;
         } catch (SQLException e) {
@@ -130,7 +140,7 @@ public class Accounts extends Users {
     }
 
     public boolean save() {
-        String sql = "INSERT INTO accounts (iduser, account_type, account_pass, date_created, date_updated, details_encryption) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO accounts (iduser, account_type, account_pass, date_created, date_updated) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, this.id_user);
@@ -138,7 +148,6 @@ public class Accounts extends Users {
             stmt.setString(3, this.account_pass);
             stmt.setDate(4, new java.sql.Date(this.date_created.getTime()));
             stmt.setDate(5, new java.sql.Date(this.date_updated.getTime()));
-            stmt.setString(6, this.details_encryption);
             int rowsAffected = stmt.executeUpdate();
             return rowsAffected > 0;
         } catch (SQLException e) {
