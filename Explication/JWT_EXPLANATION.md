@@ -1,205 +1,146 @@
-# Explication du système JWT (JSON Web Token) dans le projet PassGenerator
+# JWT dans PassGenerator
 
-Ce fichier explique le fonctionnement du système d'authentification utilisant JWT dans le backend, les fonctions importantes, la logique d'exécution, et la différence entre Access Token et Refresh Token avec des schémas simplifiés.
+Ce document explique le fonctionnement des JSON Web Tokens (JWT) dans le backend de PassGenerator, en particulier le service `JwtService`, la connexion et la route du profil.
 
----
+## 1. Qu'est-ce qu'un JWT ?
 
-## 1. Qu'est-ce que le JWT ?
-
-Le **JWT** (JSON Web Token) est un standard ouvert permettant de transmettre des informations de manière sécurisée entre deux parties sous forme d'objet JSON signé numériquement. Un token se compose de trois parties séparées par un point :
-
-```
-Header.Payload.Signature
-```
-
-| partie | contenu | rôle |
-|--------|---------|------|
-| **Header** | Type de l'algorithme et type du token | Détermine comment le token a été signé |
-| **Payload** | données (Claims) telles que nom d'utilisateur, rôle, heure d'émission, heure d'expiration | Contient les informations à transmettre |
-| **Signature** | Signature numérique utilisant une clé secrète | Garantit que le token n'a pas été altéré |
-
-Exemple de forme d'un token :
-```
-eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTY5OTk5OTk5OSwiZXhwIjoxNzAwMDAwMDAwfQ.signature
-```
-
----
-
-## 2. Fichier `JwtService.java` — fonctions importantes
-
-Chemin : `backend/demo/src/main/java/y/utils/JwtService.java`
-
-### Fonctions de création de token :
-
-| fonction | description |
-|---------|-------------|
-| `generateAccessToken(Users user)` | Crée un token d'accès de courte durée contenant les données de l'utilisateur (nom d'utilisateur, identifiant, rôle) |
-| `generateRefreshToken(Users user)` | Crée un token de rafraîchissement de longue durée utilisé pour obtenir un nouvel Access Token sans se reconnecter |
-
-### Fonctions de vérification et d'extraction :
-
-| fonction | description |
-|---------|-------------|
-| `validateToken(String token)` | Vérifie que le token est valide, non expiré, et signé avec la même clé secrète |
-| `extractUsername(String token)` | Extrait le nom d'utilisateur depuis le token |
-| `extractIdRole(String token)` | Extrait le rôle de l'utilisateur depuis le token |
-
----
-
-## 3. Logique d'exécution (Workflow)
-
-### Lors de la connexion (`/api/login`) :
+Un JWT est un jeton qui transporte des informations appelées *claims*. Sa forme habituelle comporte trois parties encodées en Base64URL et séparées par des points :
 
 ```text
-[ Le client envoie nom d'utilisateur et mot de passe ]
-              │
-              ▼
-[ Le backend vérifie la validité des données dans la base de données ]
-              │
-              ├─ Si les données sont correctes ► Création d'un Access Token et d'un Refresh Token
-              │
-              ▼
-[ Renvoi des deux tokens au client au format JSON ]
-              │
-              ▼
-[ Le client stocke les tokens (par exemple dans LocalStorage ou un HttpOnly Cookie) ]
+header.payload.signature
 ```
 
-### Lors de l'accès à une route protégée (par exemple `/api/profile`) :
+- **Header** : indique le type du jeton et l'algorithme de signature.
+- **Payload** : contient les claims, par exemple l'identifiant de l'utilisateur et les dates d'émission et d'expiration.
+- **Signature** : permet au serveur de vérifier que le jeton a été signé avec la clé attendue et que son contenu n'a pas été modifié.
 
-```text
-[ Le client envoie une requête avec l'en-tête Authorization: Bearer <token> ]
-              │
-              ▼
-[ Le backend extrait le token de l'en-tête ]
-              │
-              ▼
-[ Appel de validateToken(token) pour vérifier sa validité ]
-              │
-              ├─ Si le token est valide ► Extraction des données et autorisation d'accès
-              │
-              └─ Si le token est invalide ou expiré ► Rejet de la requête avec le code 401 Unauthorized
+La signature ne chiffre pas le payload. Toute personne qui possède le jeton peut généralement en décoder le contenu. Il ne faut donc jamais y placer un mot de passe, une clé secrète ou une autre donnée confidentielle.
+
+## 2. JWT dans le projet
+
+Le code principal se trouve dans `backend/demo/src/main/java/y/utils/JwtService.java`.
+
+### Claims générés
+
+`generateAccessToken(Users user)` et `generateRefreshToken(Users user)` créent des jetons contenant :
+
+| Claim | Signification |
+|---|---|
+| `sub` | Nom d'utilisateur, utilisé comme sujet du JWT |
+| `id_user` | Identifiant de l'utilisateur |
+| `id_role` | Identifiant du rôle |
+| `username` | Nom d'utilisateur |
+| `token_type` | `access` ou `refresh` |
+| `iat` | Date d'émission |
+| `exp` | Date d'expiration |
+
+Les deux types de jeton sont signés avec la même clé configurée dans `JWT_SECRET`. Le type permet aux routes protégées de refuser un refresh token à la place d'un access token.
+
+### Création et vérification
+
+- `generateAccessToken(...)` crée un jeton d'accès.
+- `generateRefreshToken(...)` crée un jeton de rafraîchissement.
+- `getClaims(token)` vérifie la signature et l'expiration avant de retourner les claims. Un jeton mal signé, mal formé ou expiré provoque une exception JWT.
+- `validateToken(token)` retourne `false` pour un jeton vide ou invalide. Cette méthode vérifie la validité cryptographique et temporelle, mais ne vérifie pas le type d'usage du jeton.
+
+La signature est construite avec une clé HMAC via JJWT. La taille minimale de clé est imposée par la bibliothèque; pour HMAC-SHA-256, il faut au moins 32 octets.
+
+## 3. Configuration
+
+Le backend lit les variables suivantes depuis l'environnement ou le fichier `backend/demo/.env` :
+
+```dotenv
+JWT_SECRET=<secret aleatoire d'au moins 32 octets>
+JWT_EXPIRATION=60
 ```
 
----
+- `JWT_SECRET` est obligatoire. Le backend ne doit pas utiliser une clé secrète par défaut. Gardez cette valeur confidentielle et ne la versionnez pas dans Git.
+- `JWT_EXPIRATION` est un nombre strictement positif de **minutes** pour l'access token. La valeur par défaut est `60`.
+- Le refresh token a une durée de vie égale à 24 fois cette durée. Avec `JWT_EXPIRATION=60`, il expire après 24 heures.
 
-## 4. Différence entre Access Token et Refresh Token
+Une clé absente ou trop courte empêche la création de la clé de signature. Une durée non numérique ou inférieure ou égale à zéro empêche la configuration de la durée de validité.
 
-| caractéristique | Access Token | Refresh Token |
-|----------------|-------------|---------------|
-| **Durée** | Courte (par exemple 60 minutes) | Longue (plusieurs jours ou semaines) |
-| **But** | Accès aux routes protégées de l'API | Obtenir un nouvel Access Token quand celui-ci expire |
-| **Stockage** | Mémoire du navigateur ou cookie de courte durée | Cookie sécurisé ou base de données côté serveur |
-| **Envoi** | Envoyé avec chaque requête API | Envoyé uniquement pour demander un nouveau token |
+## 4. Flux d'authentification actuel
 
-### Relation entre les deux :
+Les routes sont enregistrées dans `ApiController` :
 
-```text
-[ Connexion ]
-      │
-      ▼
-[ Création Access Token + Refresh Token ]
-      │
-      ├─ L'Access Token est utilisé pour chaque requête API jusqu'à son expiration
-      │
-      └─ Le Refresh Token est stocké en sécurité et utilisé uniquement lorsque l'Access Token expire
-            │
-            ▼
-      [ Nouvelle requête avec le Refresh Token ]
-            │
-            ▼
-      [ Le backend vérifie le Refresh Token ]
-            │
-            ├─ Valide ► Émission d'un nouvel Access Token
-            │
-            └─ Invalide ou expiré ► Forcer l'utilisateur à se reconnecter
+| Méthode | Route | Fonction |
+|---|---|---|
+| `POST` | `/api/auth/register` | Enregistre un utilisateur et retourne les deux jetons si l'opération réussit |
+| `POST` | `/api/auth/login` | Vérifie l'adresse e-mail et le mot de passe, puis retourne les deux jetons |
+| `GET` | `/api/user/profile` | Retourne les informations du profil et les comptes de l'utilisateur authentifié |
+
+Les réponses réussies de connexion et d'inscription contiennent `accessToken` et `refreshToken`.
+
+### Appel de la route du profil
+
+Le client envoie l'access token dans l'en-tête HTTP :
+
+```http
+Authorization: Bearer <accessToken>
 ```
 
-### Schéma de chronologie :
+Le traitement de `/api/user/profile` est le suivant :
 
-```text
-Temps ►
-─────────────────────────────────────────────────────────────────────────────────►
+1. Vérifier la présence de l'en-tête et du schéma `Bearer`.
+2. Vérifier la signature et l'expiration en analysant le JWT.
+3. Vérifier que `token_type` vaut `access`.
+4. Vérifier que `id_user` est un identifiant numérique positif représentable par le backend.
+5. Rechercher l'utilisateur en base de données à partir de cet identifiant.
+6. Retourner les informations de profil et les comptes trouvés.
 
-Connexion ──► [Access Token : valide 60 min] ──► [expiré]
-                            │                           │
-                            │                           ▼
-                            │              [Utilisation du Refresh Token pour obtenir un nouvel Access Token]
-                            │                           │
-                            ▼                           ▼
-[Chaque requête API porte l'Access Token]     [Renouvellement de session sans reconnexion]
+Un en-tête ou un jeton invalide, expiré ou de type `refresh` reçoit une réponse `401 Unauthorized`. Si l'identifiant est valide mais que l'utilisateur n'existe plus, la route retourne `404 Not Found`.
+
+La base de données reste consultée pour charger le profil et les comptes. Le jeton porte l'identité signée, mais ne remplace donc pas cette lecture.
+
+## 5. Access token et refresh token
+
+| | Access token | Refresh token |
+|---|---|---|
+| Claim `token_type` | `access` | `refresh` |
+| Durée | `JWT_EXPIRATION` minutes | 24 fois la durée de l'access token |
+| Usage actuel | Accepté par la route du profil | Émis par le backend, mais ne doit pas être utilisé pour accéder au profil |
+
+Le backend actuel émet un refresh token, mais ne fournit pas encore de route permettant de l'échanger contre un nouvel access token. Le renouvellement automatique décrit dans certains flux JWT n'est donc pas implémenté dans cette application.
+
+## 6. Exemple d'utilisation
+
+Connexion avec une adresse e-mail et un mot de passe :
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "utilisateur@example.com",
+  "password": "<mot-de-passe>"
+}
 ```
 
----
+La réponse contient notamment :
 
-## 5. Avantages de cette méthode (pourquoi utiliser le JWT ?)
-
-| avantage | explication |
-|----------|-------------|
-| **Sans état (Stateless)** | Le backend n'a pas besoin de stocker les sessions en mémoire ou en base de données. Toutes les informations sont dans le token lui-même. |
-| **Évolutif (Scalable)** | Le backend peut être déployé sur plusieurs serveurs sans avoir à partager l'état des sessions entre eux. |
-| **Signature numérique sécurisée** | Toute modification des données du token entraîne un échec de la vérification de la signature. |
-| **Réduction des requêtes vers la base de données** | À chaque requête, le backend extrait les données de l'utilisateur directement depuis le token au lieu d'interroger la base de données. |
-| **Prise en charge de plusieurs clients** | Le même token peut fonctionner avec l'interface web (React), l'application de bureau (JavaFX) et les applications mobiles. |
-
----
-
-## 6. Structure des fichiers liés
-
-```
-backend/demo/src/main/java/y/
-├── utils/
-│   ├── DatabaseConnection.java   # Connexion à la base de données
-│   └── JwtService.java           # Création et vérification du token
-├── controllers/
-│   ├── ApiController.java        # Enregistrement de toutes les routes API dont /api/login et /api/profile
-│   └── AuthController.java       # Logique de connexion et récupération du profil
-└── classes/
-    └── Users.java                # Modèle utilisateur et fonctions d'enregistrement et de recherche
+```json
+{
+  "status": "success",
+  "accessToken": "<JWT>",
+  "refreshToken": "<JWT>"
+}
 ```
 
----
+Récupération du profil avec l'access token :
 
-## 7. Exemple d'utilisation du token dans l'interface utilisateur (Frontend)
-
-Après la connexion, le navigateur stocke le token et l'envoie avec chaque requête :
-
-```javascript
-// Connexion et récupération du token
-const response = await fetch('http://localhost:7000/api/login', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ username: 'admin', password: 'password' })
-});
-const data = await response.json();
-localStorage.setItem('token', data.token);
-
-// Accès à une route protégée
-const profile = await fetch('http://localhost:7000/api/profile', {
-  headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
-});
+```http
+GET /api/user/profile
+Authorization: Bearer <accessToken>
 ```
 
----
+Ne transmettez pas le refresh token à cette route. Côté client, protégez les jetons contre le vol; le stockage en mémoire ou un cookie `HttpOnly`, `Secure` et `SameSite` correctement configuré est généralement préférable à `localStorage` lorsque le contexte de l'application le permet.
 
-## 8. Résumé du flux des données
+## 7. Points de sécurité à retenir
 
-```
-[ Client ] ── requête login ──> [ Backend ]
-      │                         │
-      │          vérifie username/password dans la DB
-      │                         │
-      │        <── renvoie Access Token + Refresh Token
-      │
-      │── requête avec Bearer Token ──> [ Backend ]
-      │                         │
-      │         vérifie validateToken(token)
-      │                         │
-      │         <── renvoie les données protégées
-```
-
----
-
-> **Remarque :** Le fichier `backend/demo/.env` doit contenir les variables suivantes pour que le JWT fonctionne correctement :
-> - `JWT_SECRET` — Clé secrète pour signer le token (préférablement 32 caractères ou plus)
-> - `JWT_EXPIRATION` — Durée de validité de l'Access Token en minutes (par défaut 60)
+- Le payload d'un JWT signé est lisible : la signature garantit son intégrité, pas sa confidentialité.
+- Le serveur doit vérifier la signature et l'expiration avant d'utiliser les claims.
+- Une route doit contrôler le type du jeton attendu; la seule vérification cryptographique ne distingue pas un access token d'un refresh token.
+- `id_user` provenant du jeton est utilisé après vérification de la signature; les informations actuelles du compte sont relues en base de données.
+- La clé secrète doit être forte, conservée hors du dépôt et identique sur les instances qui doivent vérifier les mêmes jetons.
+- Un JWT reste utilisable jusqu'à son expiration, sauf si l'application ajoute un mécanisme de révocation ou vérifie un état côté serveur.
