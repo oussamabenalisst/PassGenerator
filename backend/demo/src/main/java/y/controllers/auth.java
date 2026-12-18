@@ -6,7 +6,7 @@ import y.utils.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
-public class auth {
+public class Auth {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final JwtService jwtService = new JwtService();
