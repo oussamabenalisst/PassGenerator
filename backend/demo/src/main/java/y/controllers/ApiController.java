@@ -8,5 +8,6 @@ public class ApiController {
         app.post("/api/auth/register", Auth::RegisterUser);
         app.post("/api/auth/login", Auth::LoginUser);
         app.get("/api/user/profile", UserActivities::profile);
+        app.get("/api/user/accounts", UserActivities::getUserAccounts);
     }
 }
