@@ -13,14 +13,12 @@ import java.util.Map;
 public class UserActivities {
     public static void profile(Context ctx) {
         String authorization = ctx.header("Authorization");
-        if (authorization == null) {
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
             return;
         }
 
-        String token = authorization.regionMatches(true, 0, "Bearer ", 0, 7)
-                ? authorization.substring(7).trim()
-                : authorization.trim();
+        String token = authorization.substring(7).trim();
         if (token.isEmpty()) {
             ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
             return;
@@ -34,18 +32,24 @@ public class UserActivities {
             return;
         }
 
-        if (!JwtService.validateToken(token)) {
+        if (!"access".equals(claims.get("token_type"))) {
             ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
             return;
         }
-        Users user = new Users(
-                (Integer) claims.get("id_user"),
-                null,
-                (String) claims.get("username"),
-                null,
-                null,
-                (Integer) claims.get("id_role"));
-        user = user.getUserById(user.getId_user());
+
+        Object idClaim = claims.get("id_user");
+        if (!(idClaim instanceof Number userIdNumber)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        long userId = userIdNumber.longValue();
+        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Users user = new Users((int) userId, null, null, null, null, 0)
+                .getUserById((int) userId);
         if (user == null) {
             ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
             return;
