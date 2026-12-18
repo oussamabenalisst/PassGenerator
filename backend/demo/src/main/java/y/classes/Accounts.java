@@ -18,7 +18,7 @@ public class Accounts extends Users {
     private Date date_created;
     private Date date_updated;
 
-    Accounts(Users user, int id_account, String account_type, String account_username, String account_pass,
+    public Accounts(Users user, int id_account, String account_type, String account_username, String account_pass,
             Date date_created,
             Date date_updated) {
         super(user.getId_user(), user.getEmail(), user.getUsername(), user.getPhone(), user.getPassword(),
@@ -31,7 +31,18 @@ public class Accounts extends Users {
         this.date_updated = date_updated;
     }
 
-    Accounts(int id_account, String account_type, String account_username, String account_pass,
+    public Accounts(Users user) {
+        super(user.getId_user(), user.getEmail(), user.getUsername(), user.getPhone(), user.getPassword(),
+                user.getId_role());
+        this.id_account = 0;
+        this.account_type = null;
+        this.account_username = null;
+        this.account_pass = null;
+        this.date_created = null;
+        this.date_updated = null;
+    }
+
+    public Accounts(int id_account, String account_type, String account_username, String account_pass,
             Date date_created,
             Date date_updated) {
         super(0, null, null, null, null, 0);
@@ -43,7 +54,7 @@ public class Accounts extends Users {
         this.date_updated = date_updated;
     }
 
-    Accounts(Users user, Accounts account) {
+    public Accounts(Users user, Accounts account) {
         super(user.getId_user(), user.getEmail(), user.getUsername(), user.getPhone(), user.getPassword(),
                 user.getId_role());
         this.id_account = account.getId_account();
