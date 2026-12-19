@@ -208,6 +208,82 @@ public class UserActivities {
 
     }
 
+    public static void updateAccount(Context ctx) {
+        String authorization = ctx.header("Authorization");
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        String token = authorization.substring(7).trim();
+        if (token.isEmpty()) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Claims claims;
+        try {
+            claims = JwtService.getClaims(token);
+        } catch (JwtException e) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        if (!"access".equals(claims.get("token_type"))) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Object idClaim = claims.get("id_user");
+        if (!(idClaim instanceof Number userIdNumber)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        long userId = userIdNumber.longValue();
+        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        Users user = new Users((int) userId, null, null, null, null, 0)
+                .getUserById((int) userId);
+        if (user == null) {
+            ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
+            return;
+        }
+        int accountId = Integer.parseInt(ctx.pathParam("id"));
+        if (accountId < 1 || accountId > Integer.MAX_VALUE) {
+            ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
+            return;
+        }
+        Accounts account = new Accounts(user, accountId, null, null, null, null, null);
+        account = account.getAccountById();
+        if (account == null) {
+            ctx.status(404).json(Map.of("status", "error", "message", "Account not found"));
+            return;
+        }
+        String account_type = ctx.formParam("account_type");
+        String account_username = ctx.formParam("account_username");
+        String account_pass = ctx.formParam("account_pass");
+        account.setAccount_type(account_type);
+        account.setAccount_username(account_username);
+        account.setAccount_pass(account_pass);
+        boolean isUpdated = account.update();
+        if (!isUpdated) {
+            ctx.status(500).json(Map.of("status", "error", "message", "Failed to update account"));
+            return;
+        }
+        ctx.status(200).json(Map.of(
+                "status", "success",
+                "message", "Account updated successfully",
+                "data", Map.of(
+                        "id_account", account.getId_account(),
+                        "account_type", account.getAccount_type(),
+                        "account_username", account.getAccount_username(),
+                        "account_pass", account.getAccount_pass(),
+                        "date_created", account.getDate_created(),
+                        "date_updated", account.getDate_updated())));
+    }
+
     public static void DeleteAccount(Context ctx) {
         String authorization = ctx.header("Authorization");
         if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
