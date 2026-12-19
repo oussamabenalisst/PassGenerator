@@ -7,6 +7,7 @@ public class ApiController {
         app.get("/api/db/test", DatabaseController::testConnection);
         app.post("/api/auth/register", Auth::RegisterUser);
         app.post("/api/auth/login", Auth::LoginUser);
+        app.post("/api/auth/refresh", Auth::RefreshToken);
         app.get("/api/user/profile", UserActivities::profile);
         app.get("/api/user/accounts", UserActivities::getUserAccounts);
         app.get("/api/user/accounts/:id", UserActivities::getUserAccount);

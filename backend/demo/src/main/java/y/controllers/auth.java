@@ -4,6 +4,8 @@ import y.classes.Users;
 import io.javalin.http.Context;
 import y.utils.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import java.util.Map;
 
 public class Auth {
@@ -75,6 +77,58 @@ public class Auth {
                     "refreshToken", refreshToken));
         } catch (Exception e) {
             System.err.println("Error logging in user: " + e.getMessage());
+            ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
+        }
+    }
+
+    public static void RefreshToken(Context ctx) {
+        try {
+            Map<String, Object> body = MAPPER.readValue(ctx.body(), Map.class);
+            String refreshToken = asString(body.get("refreshToken"));
+            if (refreshToken.isBlank()) {
+                ctx.status(400).json(Map.of("status", "error", "message", "refreshToken is required"));
+                return;
+            }
+
+            Claims claims;
+            try {
+                claims = JwtService.getClaims(refreshToken);
+            } catch (JwtException | IllegalArgumentException e) {
+                ctx.status(401).json(Map.of("status", "error", "message", "Invalid or expired refresh token"));
+                return;
+            }
+
+            if (!"refresh".equals(claims.get("token_type"))) {
+                ctx.status(401).json(Map.of("status", "error", "message", "Invalid token type"));
+                return;
+            }
+
+            Object idClaim = claims.get("id_user");
+            if (!(idClaim instanceof Number userIdNumber)) {
+                ctx.status(401).json(Map.of("status", "error", "message", "Invalid token"));
+                return;
+            }
+            long userId = userIdNumber.longValue();
+            if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
+                ctx.status(401).json(Map.of("status", "error", "message", "Invalid token"));
+                return;
+            }
+
+            Users user = new Users((int) userId, null, null, null, null, 0).getUserById((int) userId);
+            if (user == null) {
+                ctx.status(401).json(Map.of("status", "error", "message", "User not found"));
+                return;
+            }
+
+            String newAccessToken = jwtService.generateAccessToken(user);
+            String newRefreshToken = jwtService.generateRefreshToken(user);
+            ctx.json(Map.of(
+                    "status", "success",
+                    "message", "Token refreshed successfully",
+                    "accessToken", newAccessToken,
+                    "refreshToken", newRefreshToken));
+        } catch (Exception e) {
+            System.err.println("Error refreshing token: " + e.getMessage());
             ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
         }
     }
