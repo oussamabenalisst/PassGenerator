@@ -141,4 +141,62 @@ public class UserActivities {
                         }).toList(),
                         "total_accounts", totalAccounts)));
     }
+
+    public static void DeleteAccount(Context ctx) {
+        String authorization = ctx.header("Authorization");
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        String token = authorization.substring(7).trim();
+        if (token.isEmpty()) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Claims claims;
+        try {
+            claims = JwtService.getClaims(token);
+        } catch (JwtException e) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        if (!"access".equals(claims.get("token_type"))) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Object idClaim = claims.get("id_user");
+        if (!(idClaim instanceof Number userIdNumber)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        long userId = userIdNumber.longValue();
+        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        Users user = new Users((int) userId, null, null, null, null, 0)
+                .getUserById((int) userId);
+
+        if (user == null) {
+            ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
+            return;
+        }
+        // Get the account ID from the request
+        int accountId = Integer.parseInt(ctx.pathParam("id"));
+
+        // Delete the account
+        Accounts account = new Accounts(user, accountId, null, null, null, null, null);
+        boolean isDeleted = account.deleteAccount();
+
+        if (!isDeleted) {
+            ctx.status(404).json(Map.of("status", "error", "message", "Account not found"));
+            return;
+        }
+
+        ctx.status(200).json(Map.of("status", "success", "message", "Account deleted successfully"));
+    }
 }

@@ -9,5 +9,6 @@ public class ApiController {
         app.post("/api/auth/login", Auth::LoginUser);
         app.get("/api/user/profile", UserActivities::profile);
         app.get("/api/user/accounts", UserActivities::getUserAccounts);
+        app.delete("/api/user/accounts/:id", UserActivities::DeleteAccount);
     }
 }
