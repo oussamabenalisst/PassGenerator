@@ -153,10 +153,11 @@ public class Accounts extends Users {
 
     public Accounts getAccountById() {
         AesGcmService aesService = AesGcmService.fromEnvironment();
-        String sql = "SELECT * FROM accounts WHERE id_account = ?";
+        String sql = "SELECT * FROM accounts WHERE id_account = ? AND iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, this.id_account);
+            ps.setInt(2, this.id_user);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return new Accounts(
