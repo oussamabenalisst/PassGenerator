@@ -293,8 +293,8 @@ public class UserActivities {
                             "account_type", account.getAccount_type(),
                             "account_username", account.getAccount_username(),
                             "account_pass", account.getAccount_pass(),
-                            "date_created", account.getDate_created(),
-                            "date_updated", account.getDate_updated())));
+                            "date_created", String.valueOf(account.getDate_created()),
+                            "date_updated", String.valueOf(account.getDate_updated()))));
         } catch (Exception e) {
             System.err.println("Error updating account: " + e.getMessage());
             ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
@@ -424,8 +424,8 @@ public class UserActivities {
                             "account_type", account.getAccount_type(),
                             "account_username", account.getAccount_username(),
                             "account_pass", account.getAccount_pass(),
-                            "date_created", account.getDate_created(),
-                            "date_updated", account.getDate_updated())));
+                            "date_created", String.valueOf(account.getDate_created()),
+                            "date_updated", String.valueOf(account.getDate_updated()))));
         } catch (Exception e) {
             System.err.println("Error adding account: " + e.getMessage());
             ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));

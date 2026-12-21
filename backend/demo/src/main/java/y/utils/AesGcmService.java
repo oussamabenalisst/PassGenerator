@@ -47,28 +47,29 @@ public final class AesGcmService {
     }
 
     public static SecretKey loadMasterKeyFromEnvironment() {
-        String encodedKey = System.getenv("Key");
-        if (encodedKey == null || encodedKey.isBlank()) {
-            encodedKey = Dotenv.configure().ignoreIfMissing().load().get("Key");
+        String configuredKey = System.getenv("Key");
+        if (configuredKey == null || configuredKey.isBlank()) {
+            configuredKey = Dotenv.configure().ignoreIfMissing().load().get("Key");
         }
-        if (encodedKey == null || encodedKey.isBlank()) {
+        if (configuredKey == null || configuredKey.isBlank()) {
             throw new IllegalStateException("Key is not set in the environment or backend/demo/.env.");
         }
 
         try {
-            byte[] keyBytes = Base64.getDecoder().decode(encodedKey);
-            if (keyBytes.length != KEY_LENGTH_BYTES) {
-                Arrays.fill(keyBytes, (byte) 0);
-                throw new IllegalArgumentException("Key must decode to exactly 32 bytes (256 bits).");
-            }
             try {
-                return new SecretKeySpec(keyBytes, "AES");
-            } finally {
-                Arrays.fill(keyBytes, (byte) 0);
+                byte[] decoded = Base64.getDecoder().decode(configuredKey);
+                if (decoded.length == KEY_LENGTH_BYTES) {
+                    return new SecretKeySpec(decoded, "AES");
+                }
+            } catch (IllegalArgumentException ignored) {
+                // Not valid Base64; fall back to passphrase derivation.
             }
-        } catch (IllegalArgumentException e) {
-            throw new IllegalStateException(
-                    "Key must be valid Base64 encoding of exactly 32 bytes (256 bits).", e);
+
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] keyBytes = digest.digest(configuredKey.getBytes(StandardCharsets.UTF_8));
+            return new SecretKeySpec(keyBytes, "AES");
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to initialize AES master key.", e);
         }
     }
 

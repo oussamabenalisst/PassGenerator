@@ -195,7 +195,7 @@ public class Accounts extends Users {
             ps.setString(1, this.account_type);
             ps.setString(2, this.account_username);
             ps.setString(3, aesService.encrypt(this.account_pass));
-            ps.setDate(4, new java.sql.Date(this.date_updated.getTime()));
+            ps.setTimestamp(4, new java.sql.Timestamp(System.currentTimeMillis()));
             ps.setInt(5, this.id_account);
             int rowsAffected = ps.executeUpdate();
             return rowsAffected > 0;
@@ -207,15 +207,28 @@ public class Accounts extends Users {
 
     public boolean save() {
         AesGcmService aesService = AesGcmService.fromEnvironment();
-        String sql = "INSERT INTO accounts (iduser, account_type, account_pass, date_created, date_updated) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO accounts (iduser, account_type, account_username, account_pass, date_created, date_updated) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+                PreparedStatement stmt = conn.prepareStatement(sql, new String[] { "id_account" })) {
+            java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
+            java.sql.Timestamp created = this.date_created != null ? new java.sql.Timestamp(this.date_created.getTime()) : now;
+            java.sql.Timestamp updated = this.date_updated != null ? new java.sql.Timestamp(this.date_updated.getTime()) : now;
             stmt.setInt(1, this.id_user);
             stmt.setString(2, this.account_type);
-            stmt.setString(3, aesService.encrypt(this.account_pass));
-            stmt.setDate(4, new java.sql.Date(this.date_created.getTime()));
-            stmt.setDate(5, new java.sql.Date(this.date_updated.getTime()));
+            stmt.setString(3, this.account_username);
+            stmt.setString(4, aesService.encrypt(this.account_pass));
+            stmt.setTimestamp(5, created);
+            stmt.setTimestamp(6, updated);
             int rowsAffected = stmt.executeUpdate();
+            if (rowsAffected > 0) {
+                this.date_created = created;
+                this.date_updated = updated;
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (keys != null && keys.next()) {
+                        this.id_account = keys.getInt(1);
+                    }
+                }
+            }
             return rowsAffected > 0;
         } catch (SQLException e) {
             e.printStackTrace();
