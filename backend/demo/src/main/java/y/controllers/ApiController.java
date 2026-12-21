@@ -12,9 +12,9 @@ public class ApiController {
         // User routes
         app.get("/api/user/profile", UserActivities::profile);
         app.get("/api/user/accounts", UserActivities::getUserAccounts);
-        app.get("/api/user/accounts/:id", UserActivities::getUserAccount);
-        app.delete("/api/user/accounts/:id", UserActivities::DeleteAccount);
-        app.put("/api/user/accounts/:id", UserActivities::updateAccount);
+        app.get("/api/user/accounts/{id}", UserActivities::getUserAccount);
+        app.delete("/api/user/accounts/{id}", UserActivities::DeleteAccount);
+        app.put("/api/user/accounts/{id}", UserActivities::updateAccount);
         app.post("/api/user/accounts", UserActivities::addAccount);
     }
 }
