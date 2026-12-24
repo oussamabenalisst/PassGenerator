@@ -194,12 +194,8 @@ public class AdminActivites {
         if (requireAdmin(ctx) == null) {
             return;
         }
-        Accounts account = new Accounts(null);
+        Accounts account = new Accounts(0, null, null, null, null, null);
         List<Accounts> accounts = account.getAllAccounts();
-        if (accounts == null) {
-            ctx.status(500).json(Map.of("status", "error", "message", "Failed to retrieve accounts"));
-            return;
-        }
         ctx.status(200).json(Map.of("status", "success", "number_of_accounts", accounts.size()));
     }
 
