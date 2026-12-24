@@ -19,6 +19,51 @@ public class UserActivities {
         return o == null ? "" : o.toString();
     }
 
+    private static Users requireUser(Context ctx) {
+        String authorization = ctx.header("Authorization");
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+
+        String token = authorization.substring(7).trim();
+        if (token.isEmpty()) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+
+        Claims claims;
+        try {
+            claims = JwtService.getClaims(token);
+        } catch (JwtException e) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+
+        if (!"access".equals(claims.get("token_type"))) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+
+        Object idClaim = claims.get("id_user");
+        if (!(idClaim instanceof Number userIdNumber)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+        long userId = userIdNumber.longValue();
+        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+
+        Users user = new Users((int) userId, null, null, null, null, 0).getUserById((int) userId);
+        if (user == null) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return null;
+        }
+        return user;
+    }
+
     public static void CreateAdminUser(Context ctx) {
         Users user = new Users("benalio248@gmail.com", "admin", "+21622626245", "MyPass@2024", 1);
         boolean isCreated = user.save();
@@ -39,46 +84,8 @@ public class UserActivities {
     }
 
     public static void profile(Context ctx) {
-        String authorization = ctx.header("Authorization");
-        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        String token = authorization.substring(7).trim();
-        if (token.isEmpty()) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Claims claims;
-        try {
-            claims = JwtService.getClaims(token);
-        } catch (JwtException e) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        if (!"access".equals(claims.get("token_type"))) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Object idClaim = claims.get("id_user");
-        if (!(idClaim instanceof Number userIdNumber)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-        long userId = userIdNumber.longValue();
-        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Users user = new Users((int) userId, null, null, null, null, 0)
-                .getUserById((int) userId);
+        Users user = requireUser(ctx);
         if (user == null) {
-            ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
             return;
         }
         Accounts account = new Accounts(user);
@@ -106,50 +113,11 @@ public class UserActivities {
                             return accMap;
                         }).toList(),
                         "total_accounts", totalAccounts)));
-
     }
 
     public static void getUserAccounts(Context ctx) {
-        String authorization = ctx.header("Authorization");
-        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        String token = authorization.substring(7).trim();
-        if (token.isEmpty()) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Claims claims;
-        try {
-            claims = JwtService.getClaims(token);
-        } catch (JwtException e) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        if (!"access".equals(claims.get("token_type"))) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Object idClaim = claims.get("id_user");
-        if (!(idClaim instanceof Number userIdNumber)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-        long userId = userIdNumber.longValue();
-        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Users user = new Users((int) userId, null, null, null, null, 0)
-                .getUserById((int) userId);
+        Users user = requireUser(ctx);
         if (user == null) {
-            ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
             return;
         }
         Accounts account = new Accounts(user);
@@ -170,116 +138,45 @@ public class UserActivities {
     }
 
     public static void getUserAccount(Context ctx) {
-        String authorization = ctx.header("Authorization");
-        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        String token = authorization.substring(7).trim();
-        if (token.isEmpty()) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Claims claims;
-        try {
-            claims = JwtService.getClaims(token);
-        } catch (JwtException e) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        if (!"access".equals(claims.get("token_type"))) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Object idClaim = claims.get("id_user");
-        if (!(idClaim instanceof Number userIdNumber)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-        long userId = userIdNumber.longValue();
-        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-        Users user = new Users((int) userId, null, null, null, null, 0)
-                .getUserById((int) userId);
+        Users user = requireUser(ctx);
         if (user == null) {
-            ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
             return;
         }
-        int accountId = Integer.parseInt(ctx.pathParam("id"));
-        if (accountId < 1 || accountId > Integer.MAX_VALUE) {
+        try {
+            int accountId = Integer.parseInt(ctx.pathParam("id"));
+            if (accountId < 1) {
+                ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
+                return;
+            }
+            Accounts account = new Accounts(user, accountId, null, null, null, null, null);
+            account = account.getAccountById();
+            if (account == null) {
+                ctx.status(404).json(Map.of("status", "error", "message", "Account not found"));
+                return;
+            }
+            ctx.status(200).json(Map.of(
+                    "status", "success",
+                    "message", "User account retrieved successfully",
+                    "data", Map.of(
+                            "id_account", account.getId_account(),
+                            "account_type", account.getAccount_type(),
+                            "account_username", account.getAccount_username(),
+                            "account_pass", account.getAccount_pass(),
+                            "date_created", account.getDate_created(),
+                            "date_updated", account.getDate_updated())));
+        } catch (NumberFormatException e) {
             ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
-            return;
         }
-        Accounts account = new Accounts(user, accountId, null, null, null, null, null);
-        account = account.getAccountById();
-        if (account == null) {
-            ctx.status(404).json(Map.of("status", "error", "message", "Account not found"));
-            return;
-        }
-        ctx.status(200).json(Map.of(
-                "status", "success",
-                "message", "User account retrieved successfully",
-                "data", Map.of(
-                        "id_account", account.getId_account(),
-                        "account_type", account.getAccount_type(),
-                        "account_username", account.getAccount_username(),
-                        "account_pass", account.getAccount_pass(),
-                        "date_created", account.getDate_created(),
-                        "date_updated", account.getDate_updated())));
-
     }
 
     public static void updateAccount(Context ctx) {
+        Users user = requireUser(ctx);
+        if (user == null) {
+            return;
+        }
         try {
-            String authorization = ctx.header("Authorization");
-            if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            String token = authorization.substring(7).trim();
-            if (token.isEmpty()) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            Claims claims;
-            try {
-                claims = JwtService.getClaims(token);
-            } catch (JwtException e) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            if (!"access".equals(claims.get("token_type"))) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            Object idClaim = claims.get("id_user");
-            if (!(idClaim instanceof Number userIdNumber)) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-            long userId = userIdNumber.longValue();
-            if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-            Users user = new Users((int) userId, null, null, null, null, 0)
-                    .getUserById((int) userId);
-            if (user == null) {
-                ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
-                return;
-            }
             int accountId = Integer.parseInt(ctx.pathParam("id"));
-            if (accountId < 1 || accountId > Integer.MAX_VALUE) {
+            if (accountId < 1) {
                 ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
                 return;
             }
@@ -315,6 +212,8 @@ public class UserActivities {
                             "account_pass", account.getAccount_pass(),
                             "date_created", String.valueOf(account.getDate_created()),
                             "date_updated", String.valueOf(account.getDate_updated()))));
+        } catch (NumberFormatException e) {
+            ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
         } catch (Exception e) {
             System.err.println("Error updating account: " + e.getMessage());
             ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
@@ -322,106 +221,34 @@ public class UserActivities {
     }
 
     public static void DeleteAccount(Context ctx) {
-        String authorization = ctx.header("Authorization");
-        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        String token = authorization.substring(7).trim();
-        if (token.isEmpty()) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Claims claims;
-        try {
-            claims = JwtService.getClaims(token);
-        } catch (JwtException e) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        if (!"access".equals(claims.get("token_type"))) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-
-        Object idClaim = claims.get("id_user");
-        if (!(idClaim instanceof Number userIdNumber)) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-        long userId = userIdNumber.longValue();
-        if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
-            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-            return;
-        }
-        Users user = new Users((int) userId, null, null, null, null, 0)
-                .getUserById((int) userId);
-
+        Users user = requireUser(ctx);
         if (user == null) {
-            ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
             return;
         }
-        // Get the account ID from the request
-        int accountId = Integer.parseInt(ctx.pathParam("id"));
-
-        // Delete the account
-        Accounts account = new Accounts(user, accountId, null, null, null, null, null);
-        boolean isDeleted = account.deleteAccount();
-
-        if (!isDeleted) {
-            ctx.status(404).json(Map.of("status", "error", "message", "Account not found"));
-            return;
+        try {
+            int accountId = Integer.parseInt(ctx.pathParam("id"));
+            if (accountId < 1) {
+                ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
+                return;
+            }
+            Accounts account = new Accounts(user, accountId, null, null, null, null, null);
+            boolean isDeleted = account.deleteAccount();
+            if (!isDeleted) {
+                ctx.status(404).json(Map.of("status", "error", "message", "Account not found"));
+                return;
+            }
+            ctx.status(200).json(Map.of("status", "success", "message", "Account deleted successfully"));
+        } catch (NumberFormatException e) {
+            ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
         }
-
-        ctx.status(200).json(Map.of("status", "success", "message", "Account deleted successfully"));
     }
 
     public static void addAccount(Context ctx) {
+        Users user = requireUser(ctx);
+        if (user == null) {
+            return;
+        }
         try {
-            String authorization = ctx.header("Authorization");
-            if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            String token = authorization.substring(7).trim();
-            if (token.isEmpty()) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            Claims claims;
-            try {
-                claims = JwtService.getClaims(token);
-            } catch (JwtException e) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            if (!"access".equals(claims.get("token_type"))) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-
-            Object idClaim = claims.get("id_user");
-            if (!(idClaim instanceof Number userIdNumber)) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-            long userId = userIdNumber.longValue();
-            if (userId < 1 || userId > Integer.MAX_VALUE || userIdNumber.doubleValue() != userId) {
-                ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
-                return;
-            }
-            Users user = new Users((int) userId, null, null, null, null, 0)
-                    .getUserById((int) userId);
-            if (user == null) {
-                ctx.status(404).json(Map.of("status", "error", "message", "User not found"));
-                return;
-            }
             Map<String, Object> body = MAPPER.readValue(ctx.body(), Map.class);
             String account_type = asString(body.get("account_type"));
             String account_username = asString(body.get("account_username"));
