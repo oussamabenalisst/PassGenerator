@@ -19,8 +19,8 @@ public class ApiController {
         app.post("/api/user/accounts", UserActivities::addAccount);
         // Admin routes
         app.get("/api/admin/users", AdminActivites::GetUsers);
-        app.get("/api/admin/accounts", AdminActivites::GetNumberAccounts);
-        app.get("/api/admin/users/{id}", AdminActivites::deleteUser);
+        app.get("/api/admin/accounts/number", AdminActivites::GetNumberAccounts);
+        app.delete("/api/admin/users/{id}", AdminActivites::deleteUser);
         app.put("/api/admin/users/{id}", AdminActivites::updateUser);
     }
 }
