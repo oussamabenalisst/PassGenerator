@@ -128,6 +128,28 @@ public class Accounts extends Users {
         }
     }
 
+    public List<Accounts> getAllAccounts() {
+        String sql = "SELECT * FROM accounts";
+        try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+            List<Accounts> accounts = new ArrayList<>();
+            while (rs.next()) {
+                accounts.add(new Accounts(
+                        rs.getInt("id_account"),
+                        rs.getString("account_type"),
+                        rs.getString("account_username"),
+                        rs.getString("account_pass"),
+                        rs.getDate("date_created"),
+                        rs.getDate("date_updated")));
+            }
+            return accounts;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
     public List<Accounts> getAllAccountsUser() {
         String sql = "select id_account, iduser, account_type, account_username, account_pass, date_created, date_updated from accounts  where iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -211,8 +233,10 @@ public class Accounts extends Users {
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql, new String[] { "id_account" })) {
             java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
-            java.sql.Timestamp created = this.date_created != null ? new java.sql.Timestamp(this.date_created.getTime()) : now;
-            java.sql.Timestamp updated = this.date_updated != null ? new java.sql.Timestamp(this.date_updated.getTime()) : now;
+            java.sql.Timestamp created = this.date_created != null ? new java.sql.Timestamp(this.date_created.getTime())
+                    : now;
+            java.sql.Timestamp updated = this.date_updated != null ? new java.sql.Timestamp(this.date_updated.getTime())
+                    : now;
             stmt.setInt(1, this.id_user);
             stmt.setString(2, this.account_type);
             stmt.setString(3, this.account_username);

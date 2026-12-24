@@ -168,4 +168,40 @@ public class AdminActivites {
         }
     }
 
+    public static void GetNumberAccounts(Context ctx) {
+        String authorization = ctx.header("Authorization");
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        String token = authorization.substring(7).trim();
+        if (token.isEmpty()) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Claims claims;
+        try {
+            claims = JwtService.getClaims(token);
+        } catch (JwtException e) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        if (!"access".equals(claims.get("token_type"))) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Object roleClaim = claims.get("role");
+        if (!(roleClaim instanceof String role) || !"admin".equals(role)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        Accounts account = new Accounts(null);
+        List<Accounts> accounts = account.getAllAccounts();
+        ctx.json(Map.of("status", "success", "number_of_accounts", accounts.size()));
+    }
+
 }
