@@ -81,6 +81,56 @@ public class AdminActivites {
         ctx.json(Map.of("status", "success", "users", usersList));
     }
 
-    
+    public static void updateUser(Context ctx) {
+        String authorization = ctx.header("Authorization");
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        String token = authorization.substring(7).trim();
+        if (token.isEmpty()) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Claims claims;
+        try {
+            claims = JwtService.getClaims(token);
+        } catch (JwtException e) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        if (!"access".equals(claims.get("token_type"))) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+
+        Object roleClaim = claims.get("role");
+        if (!(roleClaim instanceof String role) || !"admin".equals(role)) {
+            ctx.status(401).json(Map.of("status", "error", "message", "Unauthorized"));
+            return;
+        }
+        // get the user data from the request body
+        Users user = new Users(
+                ctx.formParamAsClass("id_user", Integer.class).getOrDefault(0),
+                ctx.formParam("email"),
+                ctx.formParam("username"),
+                ctx.formParam("phone"),
+                ctx.formParam("password"),
+                ctx.formParamAsClass("id_role", Integer.class).getOrDefault(0));
+
+        if (user.isValid()) {
+            ctx.status(400).json(Map.of("status", "error", "message", "Invalid user data"));
+            return;
+        }
+        boolean updated = user.update();
+        if (updated) {
+            ctx.json(Map.of("status", "success", "message", "User updated successfully"));
+        } else {
+            ctx.status(500).json(Map.of("status", "error", "message", "Failed to update user"));
+        }
+    }
 
 }
