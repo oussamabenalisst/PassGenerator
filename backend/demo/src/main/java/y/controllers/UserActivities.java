@@ -18,6 +18,26 @@ public class UserActivities {
     private static String asString(Object o) {
         return o == null ? "" : o.toString();
     }
+
+    public static void CreateAdminUser(Context ctx) {
+        Users user = new Users("benalio248@gmail.com", "admin", "+21622626245", "MyPass@2024", 1);
+        boolean isCreated = user.save();
+        if (!isCreated) {
+            ctx.status(500).json(Map.of("status", "error", "message", "Failed to create admin user"));
+            return;
+        }
+        ctx.status(201).json(Map.of(
+                "status", "success",
+                "message", "Admin user created successfully",
+                "data", Map.of(
+                        "id_user", user.getId_user(),
+                        "email", user.getEmail(),
+                        "username", user.getUsername(),
+                        "phone", user.getPhone(),
+                        "date_created", user.getDate_created(),
+                        "id_role", user.getId_role())));
+    }
+
     public static void profile(Context ctx) {
         String authorization = ctx.header("Authorization");
         if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
