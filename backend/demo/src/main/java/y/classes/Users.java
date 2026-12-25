@@ -159,10 +159,12 @@ public class Users extends Role {
     }
 
     public boolean exists() {
-        String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
+        String sql = "SELECT COUNT(*) FROM users WHERE email = ? or username = ? or phone = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, this.email);
+            ps.setString(2, this.username);
+            ps.setString(3, this.phone);
             var rs = ps.executeQuery();
             if (rs.next()) {
                 return rs.getInt(1) > 0;
