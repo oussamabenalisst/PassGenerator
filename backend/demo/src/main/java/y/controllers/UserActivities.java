@@ -65,7 +65,7 @@ public class UserActivities {
     }
 
     public static void CreateAdminUser(Context ctx) {
-        Users user = new Users("benalio248@gmail.com", "admin", "+21622626245", "MyPass@2024", 1);
+        Users user = new Users("admin@gmail.com", "admin", "+21611111111", "MyPass@2024", 1);
         boolean isCreated = user.save();
         if (!isCreated) {
             ctx.status(500).json(Map.of("status", "error", "message", "Failed to create admin user"));
