@@ -13,15 +13,6 @@ function App() {
   const inputStyle =
     "w-full rounded border border-gray-600 bg-gray-800 px-4 py-2.5 text-white outline-none transition-colors duration-150 placeholder:text-gray-500 focus:border-red-900 focus:ring-1 focus:ring-red-900";
 
-  async function hashPassword(value: string) {
-    const data = new TextEncoder().encode(value);
-    const hash = await crypto.subtle.digest("SHA-256", data);
-
-    return Array.from(new Uint8Array(hash))
-      .map((byte) => byte.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -29,12 +20,9 @@ function App() {
     setMessageType("");
 
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.replace(/[\s-]/g, "").trim();
 
     try {
-      const accounts = JSON.parse(
-        localStorage.getItem("passgenerator_accounts") || "{}"
-      );
-
       if (isRegister) {
         if (password !== confirmPassword) {
           setMessage("Les mots de passe ne correspondent pas.");
@@ -42,23 +30,60 @@ function App() {
           return;
         }
 
-        if (accounts[normalizedEmail]) {
-          setMessage("Ce compte existe déjà. Connectez-vous.");
+        const emailPrefix = normalizedEmail.split("@")[0] || "";
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(emailPrefix)) {
+          setMessage(
+            "La partie avant @ de l'e-mail doit contenir 3 à 20 caractères (lettres, chiffres ou _).",
+          );
           setMessageType("error");
           return;
         }
 
-        accounts[normalizedEmail] = {
-          phone,
-          passwordHash: await hashPassword(password),
-        };
+        if (!/^\+?[0-9]{7,15}$/.test(normalizedPhone)) {
+          setMessage("Le numéro de téléphone est invalide.");
+          setMessageType("error");
+          return;
+        }
 
-        localStorage.setItem(
-          "passgenerator_accounts",
-          JSON.stringify(accounts)
+        if (
+          !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(
+            password,
+          )
+        ) {
+          setMessage(
+            "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial (@$!%*?&).",
+          );
+          setMessageType("error");
+          return;
+        }
+
+        const response = await fetch(
+          "http://localhost:7000/api/auth/register",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: normalizedEmail,
+              phone: normalizedPhone,
+              password,
+            }),
+          },
         );
 
-        setMessage("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          setMessage(data?.message || "Échec de la création du compte.");
+          setMessageType("error");
+          return;
+        }
+
+        setMessage(
+          data?.message ||
+            "Compte créé avec succès ! Vous pouvez maintenant vous connecter.",
+        );
         setMessageType("success");
 
         setIsRegister(false);
@@ -66,6 +91,23 @@ function App() {
         setConfirmPassword("");
         setPhone("");
       } else {
+        // validation for login
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+          setMessage("L'adresse e-mail est invalide.");
+          setMessageType("error");
+          return;
+        }
+        if (
+          !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(
+            password,
+          )
+        ) {
+          setMessage(
+            "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial (@$!%*?&).",
+          );
+          setMessageType("error");
+          return;
+        }
         const response = await fetch("http://localhost:7000/api/auth/login", {
           method: "POST",
           headers: {
@@ -97,7 +139,6 @@ function App() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#000000] px-4 py-8 text-white font-sans">
       <div className="w-full max-w-md rounded-lg border border-gray-700 bg-[#0a0a0a] p-6 md:p-8 shadow-lg">
-
         {/* Header */}
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-white">
@@ -111,7 +152,6 @@ function App() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-gray-400 uppercase tracking-wider">
               Adresse e-mail
@@ -153,7 +193,7 @@ function App() {
               onChange={(e) => setPassword(e.target.value)}
               className={inputStyle}
               required
-              minLength={6}
+              minLength={8}
             />
           </div>
 
@@ -169,7 +209,7 @@ function App() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className={inputStyle}
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
           )}
@@ -192,7 +232,6 @@ function App() {
           >
             {isRegister ? "Créer le compte" : "Se connecter"}
           </button>
-
         </form>
 
         <p className="mt-6 text-center text-xs text-gray-500">
@@ -215,7 +254,6 @@ function App() {
         <p className="mt-6 text-center text-[10px] text-gray-600 uppercase tracking-wider">
           © 2026 PassGenerator.
         </p>
-
       </div>
     </div>
   );
