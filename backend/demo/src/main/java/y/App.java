@@ -5,6 +5,7 @@ import y.controllers.ApiController;
 import y.utils.DatabaseConnection;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 public class App {
@@ -17,24 +18,18 @@ public class App {
         System.out.println("FRONTEND_DIST path: " + distDir.getAbsolutePath());
         System.out.println("FRONTEND_DIST exists: " + distDir.exists());
 
-        Javalin app = Javalin.create().start(PORT);
+        Javalin app = Javalin.create(config -> {
+            config.http.defaultContentType = "application/json; charset=utf-8";
+        }).start(PORT);
 
-        app.get("/", ctx -> {
-            File index = new File(FRONTEND_DIST, "index.html");
-            if (index.exists()) {
-                ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
-                ctx.header("Pragma", "no-cache");
-                ctx.header("Expires", "0");
-                ctx.result(new String(Files.readAllBytes(index.toPath())));
-                ctx.contentType("text/html; charset=utf-8");
-            } else {
-                ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
-                ctx.header("Pragma", "no-cache");
-                ctx.header("Expires", "0");
-                ctx.html(
-                        "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>PassGenerator</title></head><body><h1>PassGenerator</h1><p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p></body></html>");
-            }
+        app.before(ctx -> {
+            ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+            ctx.header("Pragma", "no-cache");
+            ctx.header("Expires", "0");
         });
+
+        app.get("/", ctx -> serveIndex(ctx));
+
         ApiController.registerRoutes(app);
 
         DatabaseConnection.init();
@@ -43,42 +38,52 @@ public class App {
         app.get("/*", ctx -> {
             String path = ctx.path();
             if (path.equals("/") || path.isEmpty()) {
-                path = "/index.html";
+                serveIndex(ctx);
+                return;
             }
             File file = new File(FRONTEND_DIST, path);
             if (file.exists() && file.isFile()) {
-                String fileName = file.getName();
-                if (fileName.endsWith(".css")) {
-                    ctx.contentType("text/css");
-                } else if (fileName.endsWith(".js")) {
-                    ctx.contentType("application/javascript");
-                } else if (fileName.endsWith(".png")) {
-                    ctx.contentType("image/png");
-                } else if (fileName.endsWith(".svg")) {
-                    ctx.contentType("image/svg+xml");
-                } else if (fileName.endsWith(".ico")) {
-                    ctx.contentType("image/x-icon");
-                } else {
-                    ctx.contentType("text/plain");
-                }
-                ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
-                ctx.header("Pragma", "no-cache");
-                ctx.header("Expires", "0");
-                ctx.result(new String(Files.readAllBytes(file.toPath())));
-            } else {
-                File index = new File(FRONTEND_DIST, "index.html");
-                if (index.exists()) {
-                    ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
-                    ctx.header("Pragma", "no-cache");
-                    ctx.header("Expires", "0");
-                    ctx.result(new String(Files.readAllBytes(index.toPath())));
-                    ctx.contentType("text/html; charset=utf-8");
-                } else {
-                    ctx.status(404).result("Not Found");
-                }
+                ctx.contentType(contentTypeFor(file.getName()));
+                ctx.result(Files.readAllBytes(file.toPath()));
+                return;
             }
+            serveIndex(ctx);
         });
 
         System.out.println("Backend Javalin démarré sur http://localhost:" + PORT);
+    }
+
+    private static void serveIndex(io.javalin.http.Context ctx) throws Exception {
+        File index = new File(FRONTEND_DIST, "index.html");
+        if (index.exists()) {
+            ctx.contentType("text/html; charset=utf-8");
+            ctx.result(Files.readString(index.toPath(), StandardCharsets.UTF_8));
+        } else {
+            ctx.status(404).contentType("text/html; charset=utf-8").result("""
+                    <!DOCTYPE html>
+                    <html lang="fr">
+                    <head><meta charset="UTF-8"><title>PassGenerator</title></head>
+                    <body>
+                      <h1>PassGenerator</h1>
+                      <p>L'interface frontend n'est pas construite. Veuillez exécuter <code>npm run build</code> dans le dossier frontend.</p>
+                    </body>
+                    </html>
+                    """);
+        }
+    }
+
+    private static String contentTypeFor(String fileName) {
+        String lower = fileName.toLowerCase();
+        if (lower.endsWith(".css")) return "text/css; charset=utf-8";
+        if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript; charset=utf-8";
+        if (lower.endsWith(".html")) return "text/html; charset=utf-8";
+        if (lower.endsWith(".json") || lower.endsWith(".map")) return "application/json; charset=utf-8";
+        if (lower.endsWith(".svg")) return "image/svg+xml; charset=utf-8";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".ico")) return "image/x-icon";
+        if (lower.endsWith(".woff")) return "font/woff";
+        if (lower.endsWith(".woff2")) return "font/woff2";
+        return "application/octet-stream";
     }
 }

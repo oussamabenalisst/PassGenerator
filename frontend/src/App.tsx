@@ -175,8 +175,8 @@ function App() {
             <div
               className={`rounded border p-2 text-center text-xs font-medium ${
                 messageType === "success"
-                  ? "border-red-900/20 bg-red-900/5 text-red-400"
-                  : "border-red-900/20 bg-red-900/5 text-red-400"
+                  ? "border-green-900/40 bg-green-900/10 text-green-400"
+                  : "border-red-900/40 bg-red-900/10 text-red-400"
               }`}
             >
               {message}
