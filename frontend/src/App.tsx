@@ -66,23 +66,26 @@ function App() {
         setConfirmPassword("");
         setPhone("");
       } else {
-        const account = accounts[normalizedEmail];
+        const response = await fetch("http://localhost:7000/api/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: normalizedEmail,
+            password,
+          }),
+        });
 
-        if (!account) {
-          setMessage("Aucun compte trouvé. Veuillez créer un compte d'abord.");
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          setMessage(data?.message || "Échec de la connexion.");
           setMessageType("error");
           return;
         }
 
-        const enteredPasswordHash = await hashPassword(password);
-
-        if (account.passwordHash !== enteredPasswordHash) {
-          setMessage("Mot de passe incorrect.");
-          setMessageType("error");
-          return;
-        }
-
-        setMessage("Connexion réussie ! Bienvenue.");
+        setMessage(data?.message || "Connexion réussie ! Bienvenue.");
         setMessageType("success");
       }
     } catch {
