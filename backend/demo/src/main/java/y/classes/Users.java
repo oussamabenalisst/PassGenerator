@@ -215,12 +215,34 @@ public class Users extends Role {
     }
 
     public boolean delete() {
-        String sql = "DELETE FROM users WHERE iduser = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, this.id_user);
-            int rows = ps.executeUpdate();
-            return rows > 0;
+        String deleteAccountsSql = "DELETE FROM accounts WHERE iduser = ?";
+        String deleteUserSql = "DELETE FROM users WHERE iduser = ?";
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            boolean previousAutoCommit = conn.getAutoCommit();
+            try {
+                conn.setAutoCommit(false);
+                try (PreparedStatement psAccounts = conn.prepareStatement(deleteAccountsSql)) {
+                    psAccounts.setInt(1, this.id_user);
+                    psAccounts.executeUpdate();
+                }
+                int rows;
+                try (PreparedStatement psUser = conn.prepareStatement(deleteUserSql)) {
+                    psUser.setInt(1, this.id_user);
+                    rows = psUser.executeUpdate();
+                }
+                if (rows > 0) {
+                    conn.commit();
+                    return true;
+                }
+                conn.rollback();
+                return false;
+            } catch (SQLException e) {
+                conn.rollback();
+                System.err.println("Error deleting user: " + e.getMessage());
+                return false;
+            } finally {
+                conn.setAutoCommit(previousAutoCommit);
+            }
         } catch (SQLException e) {
             System.err.println("Error deleting user: " + e.getMessage());
             return false;

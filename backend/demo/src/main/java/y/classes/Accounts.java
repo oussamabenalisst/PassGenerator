@@ -197,10 +197,11 @@ public class Accounts extends Users {
     }
 
     public boolean deleteAccount() {
-        String sql = "DELETE FROM accounts WHERE id_account = ?";
+        String sql = "DELETE FROM accounts WHERE id_account = ? AND iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, this.id_account);
+            ps.setInt(2, this.id_user);
             int rowsAffected = ps.executeUpdate();
             return rowsAffected > 0;
         } catch (SQLException e) {
@@ -211,7 +212,7 @@ public class Accounts extends Users {
 
     public boolean update() {
         AesGcmService aesService = AesGcmService.fromEnvironment();
-        String sql = "UPDATE accounts SET account_type = ?, account_username = ?, account_pass = ?, date_updated = ? WHERE id_account = ?";
+        String sql = "UPDATE accounts SET account_type = ?, account_username = ?, account_pass = ?, date_updated = ? WHERE id_account = ? AND iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, this.account_type);
@@ -219,6 +220,7 @@ public class Accounts extends Users {
             ps.setString(3, aesService.encrypt(this.account_pass));
             ps.setTimestamp(4, new java.sql.Timestamp(System.currentTimeMillis()));
             ps.setInt(5, this.id_account);
+            ps.setInt(6, this.id_user);
             int rowsAffected = ps.executeUpdate();
             return rowsAffected > 0;
         } catch (SQLException e) {
