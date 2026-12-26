@@ -64,6 +64,7 @@ public class UserActivities {
         return user;
     }
 
+    
     public static void CreateAdminUser(Context ctx) {
         Users user = new Users("admin@gmail.com", "admin", "+21611111111", "MyPass@2024", 1);
         boolean isCreated = user.save();
