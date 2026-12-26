@@ -183,6 +183,7 @@ public class Accounts extends Users {
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return new Accounts(
+                        this,
                         rs.getInt("id_account"),
                         rs.getString("account_type"),
                         rs.getString("account_username"),

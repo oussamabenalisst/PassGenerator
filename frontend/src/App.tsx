@@ -149,6 +149,8 @@ function App() {
   }
 
   async function startEditAccount(acc: Account) {
+    setMessage("");
+    setMessageType("");
     const { res, data } = await authFetch(`/api/user/accounts/${acc.id_account}`);
     if (res.ok && data?.data) {
       const d = data.data as Account;
@@ -158,14 +160,10 @@ function App() {
         account_username: d.account_username || "",
         account_pass: d.account_pass || "",
       });
-    } else {
-      setEditingAccountId(acc.id_account);
-      setAccountForm({
-        account_type: acc.account_type || "",
-        account_username: acc.account_username || "",
-        account_pass: "",
-      });
+      return;
     }
+    setMessage(data?.message || "Impossible de charger le compte pour modification.");
+    setMessageType("error");
   }
 
   function startEditUser(u: User) {
