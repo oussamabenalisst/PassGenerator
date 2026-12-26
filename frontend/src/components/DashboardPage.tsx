@@ -39,25 +39,28 @@ export default function DashboardPage(props: Props) {
   const isAdmin = currentUser.id_role === 1;
 
   return (
-    <div className="min-h-screen bg-[#000000] px-4 py-6 text-white font-sans">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div className="flex flex-col gap-3 rounded-lg border border-gray-700 bg-[#0a0a0a] p-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
+    <div className="min-h-dvh bg-black px-4 py-4 text-white sm:px-6 sm:py-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-6">
+        <header className="flex flex-col gap-4 rounded-xl border border-gray-700 bg-[#0a0a0a] p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Pass<span className="text-red-900">Generator</span>
             </h1>
-            <p className="text-xs text-gray-400">
-              Connecté: <span className="text-gray-200">{currentUser.email}</span> ({isAdmin ? "Admin" : "Utilisateur"})
+            <p className="mt-1 break-words text-sm text-gray-400">
+              Connecté : <span className="text-gray-200">{currentUser.email}</span>
+              <span className="ml-2 inline-flex rounded-full border border-gray-700 px-2 py-0.5 text-[11px] uppercase tracking-wide text-gray-300">
+                {isAdmin ? "Admin" : "Utilisateur"}
+              </span>
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button className={btnGhost} onClick={props.onRefresh}>Actualiser</button>
             <button className={btn} onClick={props.onLogout}>Déconnexion</button>
           </div>
-        </div>
+        </header>
 
         {props.message && (
-          <div className={`rounded border p-2 text-center text-xs font-medium ${props.messageType === "success" ? "border-green-900/40 bg-green-900/10 text-green-400" : "border-red-900/40 bg-red-900/10 text-red-400"}`}>
+          <div className={`rounded-md border px-4 py-3 text-center text-sm font-medium ${props.messageType === "success" ? "border-green-900/40 bg-green-900/10 text-green-400" : "border-red-900/40 bg-red-900/10 text-red-400"}`}>
             {props.message}
           </div>
         )}

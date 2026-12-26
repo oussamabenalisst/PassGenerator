@@ -73,31 +73,41 @@ export default function AccountsPanel({
   }
 
   return (
-    <div className="rounded-lg border border-gray-700 bg-[#0a0a0a] p-4">
-      <div className="mb-4 flex items-center justify-between">
+    <section className="rounded-xl border border-gray-700 bg-[#0a0a0a] p-4 sm:p-5">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold">Mes comptes enregistrés</h2>
         <span className="text-xs text-gray-400">{accounts.length} compte(s)</span>
       </div>
 
-      <form onSubmit={handleSubmit} className="mb-4 grid gap-2 md:grid-cols-4">
-        <input className={smallInput} placeholder="Type (ex: Gmail)" value={accountForm.account_type} onChange={(e) => setAccountForm({ ...accountForm, account_type: e.target.value })} required />
-        <input className={smallInput} placeholder="Identifiant / username" value={accountForm.account_username} onChange={(e) => setAccountForm({ ...accountForm, account_username: e.target.value })} required />
-        <div className="space-y-1">
+      <form onSubmit={handleSubmit} className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <label className="block min-w-0">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-400">Type</span>
+          <input className={smallInput} placeholder="Ex: Gmail" value={accountForm.account_type} onChange={(e) => setAccountForm({ ...accountForm, account_type: e.target.value })} required />
+        </label>
+        <label className="block min-w-0">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-400">Identifiant</span>
+          <input className={smallInput} placeholder="Identifiant / username" value={accountForm.account_username} onChange={(e) => setAccountForm({ ...accountForm, account_username: e.target.value })} required />
+        </label>
+        <div className="block min-w-0 md:col-span-2 xl:col-span-1">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-400">Mot de passe</span>
           <input className={smallInput} placeholder="Mot de passe du compte" value={accountForm.account_pass} onChange={(e) => setAccountForm({ ...accountForm, account_pass: e.target.value })} required maxLength={255} />
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min={10}
-              max={255}
-              value={passLen}
-              onChange={(e) => setPassLen(Number(e.target.value))}
-              className={smallInput + " w-24"}
-              title="Longueur (10-255)"
-            />
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <label className="flex items-center gap-2 text-xs text-gray-400">
+              <span className="whitespace-nowrap">Longueur</span>
+              <input
+                type="number"
+                min={10}
+                max={255}
+                value={passLen}
+                onChange={(e) => setPassLen(Number(e.target.value))}
+                className={smallInput + " max-w-24"}
+                title="Longueur (10-255)"
+              />
+            </label>
             <button type="button" className={btnGhost} onClick={generatePassword}>Générer</button>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row md:items-end xl:flex-col xl:justify-end">
           <button type="submit" className={btn}>{editingAccountId ? "Mettre à jour" : "Ajouter"}</button>
           {editingAccountId && (
             <button type="button" className={btnGhost} onClick={onCancelEdit}>Annuler</button>
@@ -106,30 +116,32 @@ export default function AccountsPanel({
       </form>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="min-w-[760px] w-full text-left text-sm">
           <thead className="border-b border-gray-700 text-xs uppercase text-gray-400">
             <tr>
-              <th className="py-2 pr-2">Type</th>
-              <th className="py-2 pr-2">Username</th>
-              <th className="py-2 pr-2">Mot de passe</th>
-              <th className="py-2 pr-2">Créé</th>
-              <th className="py-2">Actions</th>
+              <th className="px-2 py-3">Type</th>
+              <th className="px-2 py-3">Username</th>
+              <th className="px-2 py-3">Mot de passe</th>
+              <th className="px-2 py-3">Créé</th>
+              <th className="px-2 py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
             {accounts.map((a) => (
               <tr key={a.id_account} className="border-b border-gray-800 align-top">
-                <td className="py-2 pr-2">{a.account_type}</td>
-                <td className="py-2 pr-2">{a.account_username}</td>
-                <td className="py-2 pr-2 font-mono text-xs">
-                  {showAccountPass === a.id_account ? (a.account_pass || "—") : "••••••••"}
-                  <button className="ml-2 text-red-400 hover:text-red-300" type="button" onClick={() => setShowAccountPass(showAccountPass === a.id_account ? null : a.id_account)}>
-                    {showAccountPass === a.id_account ? "Masquer" : "Voir"}
-                  </button>
+                <td className="px-2 py-3">{a.account_type}</td>
+                <td className="px-2 py-3 break-all">{a.account_username}</td>
+                <td className="px-2 py-3 font-mono text-xs">
+                  <div className="flex min-w-[180px] flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                    <span className="break-all">{showAccountPass === a.id_account ? (a.account_pass || "—") : "••••••••"}</span>
+                    <button className="self-start text-red-400 hover:text-red-300" type="button" onClick={() => setShowAccountPass(showAccountPass === a.id_account ? null : a.id_account)}>
+                      {showAccountPass === a.id_account ? "Masquer" : "Voir"}
+                    </button>
+                  </div>
                 </td>
-                <td className="py-2 pr-2 text-xs text-gray-400">{a.date_created ? String(a.date_created) : "-"}</td>
-                <td className="py-2">
-                  <div className="flex gap-2">
+                <td className="px-2 py-3 text-xs text-gray-400 whitespace-nowrap">{a.date_created ? String(a.date_created) : "-"}</td>
+                <td className="px-2 py-3">
+                  <div className="flex flex-wrap gap-2">
                     <button className={btnGhost} onClick={() => onStartEdit(a)}>Modifier</button>
                     {confirmDelete?.kind === "account" && confirmDelete.id === a.id_account ? (
                       <>
@@ -144,11 +156,11 @@ export default function AccountsPanel({
               </tr>
             ))}
             {accounts.length === 0 && (
-              <tr><td className="py-4 text-gray-500" colSpan={5}>Aucun compte enregistré.</td></tr>
+              <tr><td className="px-2 py-6 text-gray-500" colSpan={5}>Aucun compte enregistré.</td></tr>
             )}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 }
