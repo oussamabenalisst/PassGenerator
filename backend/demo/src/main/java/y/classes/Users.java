@@ -60,6 +60,17 @@ public class Users extends Role {
         this.date_created = new Date();
     }
 
+    // Constructor for DB-loaded user (preserves date_created)
+    public Users(int id_user, String email, String username, String phone, String password, int id_role, Date date_created) {
+        super(id_role);
+        this.id_user = id_user;
+        this.email = email;
+        this.username = username;
+        this.phone = phone;
+        this.password = password;
+        this.date_created = date_created;
+    }
+
     // Getters
 
     public int getId_user() {
@@ -188,7 +199,8 @@ public class Users extends Role {
                         rs.getString("username"),
                         rs.getString("phone"),
                         rs.getString("password"),
-                        rs.getInt("idrole"));
+                        rs.getInt("idrole"),
+                        rs.getTimestamp("date_created"));
             }
         } catch (SQLException e) {
             System.err.println("Error retrieving user by email: " + e.getMessage());
@@ -262,7 +274,8 @@ public class Users extends Role {
                         rs.getString("username"),
                         rs.getString("phone"),
                         rs.getString("password"),
-                        rs.getInt("idrole")));
+                        rs.getInt("idrole"),
+                        rs.getTimestamp("date_created")));
             }
             return users;
         } catch (SQLException e) {
@@ -284,7 +297,8 @@ public class Users extends Role {
                         rs.getString("username"),
                         rs.getString("phone"),
                         rs.getString("password"),
-                        rs.getInt("idrole"));
+                        rs.getInt("idrole"),
+                        rs.getTimestamp("date_created"));
             }
         } catch (SQLException e) {
             System.err.println("Error retrieving user by ID: " + e.getMessage());

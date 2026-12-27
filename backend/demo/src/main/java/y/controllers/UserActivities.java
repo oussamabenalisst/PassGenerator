@@ -20,7 +20,7 @@ public class UserActivities {
     }
 
     private static String fmtDate(java.util.Date d) {
-        if (d == null) return null;
+        if (d == null) return "";
         java.time.LocalDateTime ldt = new java.sql.Timestamp(d.getTime()).toLocalDateTime();
         return ldt.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
     }
@@ -86,7 +86,7 @@ public class UserActivities {
                         "email", user.getEmail(),
                         "username", user.getUsername(),
                         "phone", user.getPhone(),
-                        "date_created", user.getDate_created(),
+                        "date_created", fmtDate(user.getDate_created()),
                         "id_role", user.getId_role())));
     }
 
@@ -107,7 +107,7 @@ public class UserActivities {
                                 "email", user.getEmail(),
                                 "username", user.getUsername(),
                                 "phone", user.getPhone(),
-                                "date_created", user.getDate_created(),
+                                "date_created", fmtDate(user.getDate_created()),
                                 "id_role", user.getId_role()),
                         "accounts", accounts.stream().map(acc -> {
                             Map<String, Object> accMap = new LinkedHashMap<>();

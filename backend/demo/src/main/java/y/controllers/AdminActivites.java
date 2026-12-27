@@ -19,6 +19,12 @@ public class AdminActivites {
         return o == null ? "" : o.toString();
     }
 
+    private static String fmtDate(java.util.Date d) {
+        if (d == null) return "";
+        java.time.LocalDateTime ldt = new java.sql.Timestamp(d.getTime()).toLocalDateTime();
+        return ldt.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+    }
+
     private static Claims requireAdmin(Context ctx) {
         String authorization = ctx.header("Authorization");
         if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
@@ -90,7 +96,7 @@ public class AdminActivites {
             userMap.put("email", asString(u.getEmail()));
             userMap.put("username", asString(u.getUsername()));
             userMap.put("phone", asString(u.getPhone()));
-            userMap.put("date_created", u.getDate_created() == null ? null : String.valueOf(u.getDate_created()));
+            userMap.put("date_created", fmtDate(u.getDate_created()));
             userMap.put("id_role", u.getId_role());
             usersList.add(userMap);
         }
