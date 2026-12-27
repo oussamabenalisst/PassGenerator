@@ -140,8 +140,8 @@ public class Accounts extends Users {
                         rs.getString("account_type"),
                         rs.getString("account_username"),
                         rs.getString("account_pass"),
-                        rs.getDate("date_created"),
-                        rs.getDate("date_updated")));
+                        rs.getTimestamp("date_created"),
+                        rs.getTimestamp("date_updated")));
             }
             return accounts;
         } catch (SQLException e) {
@@ -163,8 +163,8 @@ public class Accounts extends Users {
                         rs.getString("account_type"),
                         rs.getString("account_username"),
                         rs.getString("account_pass"),
-                        rs.getDate("date_created"),
-                        rs.getDate("date_updated")));
+                        rs.getTimestamp("date_created"),
+                        rs.getTimestamp("date_updated")));
             }
             return accounts;
         } catch (SQLException e) {
@@ -188,8 +188,8 @@ public class Accounts extends Users {
                         rs.getString("account_type"),
                         rs.getString("account_username"),
                         aesService.decrypt(rs.getString("account_pass")),
-                        rs.getDate("date_created"),
-                        rs.getDate("date_updated"));
+                        rs.getTimestamp("date_created"),
+                        rs.getTimestamp("date_updated"));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -216,13 +216,17 @@ public class Accounts extends Users {
         String sql = "UPDATE accounts SET account_type = ?, account_username = ?, account_pass = ?, date_updated = ? WHERE id_account = ? AND iduser = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
+            java.sql.Timestamp now = new java.sql.Timestamp(System.currentTimeMillis());
             ps.setString(1, this.account_type);
             ps.setString(2, this.account_username);
             ps.setString(3, aesService.encrypt(this.account_pass));
-            ps.setTimestamp(4, new java.sql.Timestamp(System.currentTimeMillis()));
+            ps.setTimestamp(4, now);
             ps.setInt(5, this.id_account);
             ps.setInt(6, this.id_user);
             int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) {
+                this.date_updated = now;
+            }
             return rowsAffected > 0;
         } catch (SQLException e) {
             e.printStackTrace();

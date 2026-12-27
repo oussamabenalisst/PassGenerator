@@ -19,6 +19,12 @@ public class UserActivities {
         return o == null ? "" : o.toString();
     }
 
+    private static String fmtDate(java.util.Date d) {
+        if (d == null) return null;
+        java.time.LocalDateTime ldt = new java.sql.Timestamp(d.getTime()).toLocalDateTime();
+        return ldt.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+    }
+
     private static Users requireUser(Context ctx) {
         String authorization = ctx.header("Authorization");
         if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
@@ -109,8 +115,8 @@ public class UserActivities {
                             accMap.put("account_type", acc.getAccount_type());
                             accMap.put("account_username", acc.getAccount_username());
                             accMap.put("account_pass", acc.getAccount_pass());
-                            accMap.put("date_created", acc.getDate_created());
-                            accMap.put("date_updated", acc.getDate_updated());
+                            accMap.put("date_created", fmtDate(acc.getDate_created()));
+                            accMap.put("date_updated", fmtDate(acc.getDate_updated()));
                             return accMap;
                         }).toList(),
                         "total_accounts", totalAccounts)));
@@ -163,8 +169,8 @@ public class UserActivities {
                             "account_type", account.getAccount_type(),
                             "account_username", account.getAccount_username(),
                             "account_pass", account.getAccount_pass(),
-                            "date_created", account.getDate_created(),
-                            "date_updated", account.getDate_updated())));
+                            "date_created", fmtDate(account.getDate_created()),
+                            "date_updated", fmtDate(account.getDate_updated()))));
         } catch (NumberFormatException e) {
             ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
         }
@@ -211,8 +217,8 @@ public class UserActivities {
                             "account_type", account.getAccount_type(),
                             "account_username", account.getAccount_username(),
                             "account_pass", account.getAccount_pass(),
-                            "date_created", String.valueOf(account.getDate_created()),
-                            "date_updated", String.valueOf(account.getDate_updated()))));
+                            "date_created", fmtDate(account.getDate_created()),
+                            "date_updated", fmtDate(account.getDate_updated()))));
         } catch (NumberFormatException e) {
             ctx.status(400).json(Map.of("status", "error", "message", "Invalid account ID"));
         } catch (Exception e) {
@@ -272,8 +278,8 @@ public class UserActivities {
                             "account_type", account.getAccount_type(),
                             "account_username", account.getAccount_username(),
                             "account_pass", account.getAccount_pass(),
-                            "date_created", String.valueOf(account.getDate_created()),
-                            "date_updated", String.valueOf(account.getDate_updated()))));
+                            "date_created", fmtDate(account.getDate_created()),
+                            "date_updated", fmtDate(account.getDate_updated()))));
         } catch (Exception e) {
             System.err.println("Error adding account: " + e.getMessage());
             ctx.status(500).json(Map.of("status", "error", "message", e.getMessage()));
